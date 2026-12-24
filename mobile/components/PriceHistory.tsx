@@ -35,6 +35,7 @@ export default function PriceHistory({ stationId, current }: { stationId: string
   if (rows.length === 0) return null;
 
   const price = (value: number) => formatPrice(value, i18n.language);
+  const range = (low: number, high: number) => (low === high ? price(low) : `${price(low)} – ${price(high)}`);
 
   return (
     <View>
@@ -43,12 +44,12 @@ export default function PriceHistory({ stationId, current }: { stationId: string
         <View
           key={fuel}
           accessible
-          accessibilityLabel={`${FUELS[fuel]}: ${price(low)} – ${price(high)} €${now === null ? '' : `, ${t('history.now', { price: price(now) })}`}`}
+          accessibilityLabel={`${FUELS[fuel]}: ${range(low, high)} €${now === null ? '' : `, ${t('history.now', { price: price(now) })}`}`}
           style={{ paddingVertical: 9 }}
         >
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Txt>{FUELS[fuel]}</Txt>
-            <Txt weight={700}>{low === high ? price(low) : `${price(low)} – ${price(high)}`} €</Txt>
+            <Txt weight={700}>{range(low, high)} €</Txt>
           </View>
           <View style={{ height: 6, marginTop: 12, marginBottom: 6, marginHorizontal: 8, borderRadius: 3, backgroundColor: theme.soft }}>
             {now !== null && (

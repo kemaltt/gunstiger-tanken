@@ -59,7 +59,7 @@ export default function FavoritesScreen() {
     return (
       <StationRow
         station={item}
-        subtitle={`${item.street}, ${item.place}`}
+        subtitle={`${item.street.trim()}, ${item.place}`}
         price={prices[item.id]?.[fuel] || null}
         note={status(item)}
         onPress={() => openStation(item.id)}
