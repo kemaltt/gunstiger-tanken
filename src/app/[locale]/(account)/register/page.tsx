@@ -15,12 +15,19 @@ export default function RegisterPage() {
   const t = useTranslations('Register');
   const tErrors = useTranslations('Errors');
   const [loading, setLoading] = useState(false);
+  const [emailTaken, setEmailTaken] = useState(false);
+
+  const goToLogin = () => {
+    router.push("/");
+    setTimeout(() => openSidebar(), 100);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     
     setLoading(true);
+    setEmailTaken(false);
     
     const formData = new FormData(form);
     const result = await registerUser(formData);
@@ -30,8 +37,9 @@ export default function RegisterPage() {
       if (result.success) {
         toast.success(t('success'));
         form.reset(); // Formu temizle
-        router.push("/");
-        setTimeout(() => openSidebar(), 100);
+        goToLogin();
+      } else if (result.error === 'emailTaken') {
+        setEmailTaken(true);
       } else {
         toast.error(result.error === 'failed' ? t('failed') : tErrors(result.error));
       }
@@ -58,6 +66,8 @@ export default function RegisterPage() {
               name="email"
               type="email"
               required
+              aria-invalid={emailTaken}
+              onChange={() => setEmailTaken(false)}
               className="field"
             />
           </div>
@@ -72,6 +82,12 @@ export default function RegisterPage() {
               className="field"
             />
           </div>
+          {emailTaken && (
+            <div role="alert" className="rounded-ui bg-soft p-3 font-semibold text-bad">
+              {t('emailTaken')}{" "}
+              <button type="button" onClick={goToLogin} className="underline">{t('login')}</button>
+            </div>
+          )}
           <button
             type="submit"
             disabled={loading}
@@ -85,10 +101,7 @@ export default function RegisterPage() {
         <div className="mt-6 text-center text-sub">
           {t('alreadyAccount')}{" "}
           <button 
-            onClick={() => {
-              router.push("/");
-              setTimeout(() => openSidebar(), 100);
-            }}
+            onClick={goToLogin}
             className="btn-text text-ink"
           >
             {t('login')}

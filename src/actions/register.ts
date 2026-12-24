@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { generateVerificationToken } from "@/lib/tokens";
-import { sendAccountExistsEmail, sendVerificationEmail } from "@/lib/mail";
+import { sendVerificationEmail } from "@/lib/mail";
 import { checkMailLimit } from "@/lib/rate-limit";
 import { isValidPassword, parseEmail } from "@/lib/validation";
 
@@ -26,15 +26,14 @@ export async function registerUser(formData: FormData) {
       return { success: false, error: "tooManyRequests" } as const;
     }
 
-    // Hash before the lookup so both paths take similar time.
-    const hashedPassword = await bcrypt.hash(password, 10);
     const existingUser = await prisma.user.findUnique({ where: { email } });
 
-    // The response never reveals that the address is taken; its owner is told by mail.
+    // Deliberately tells that the address is taken: clearer for the user, and the
+    // limit above keeps anyone from checking many addresses.
     if (existingUser?.emailVerified) {
-      await sendAccountExistsEmail(email);
-      return { success: true } as const;
+      return { success: false, error: "emailTaken" } as const;
     }
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     // The latest registration counts until the address is confirmed.
     if (existingUser) {
@@ -42,7 +41,7 @@ export async function registerUser(formData: FormData) {
         where: { id: existingUser.id, emailVerified: null },
         data: { name, password: hashedPassword },
       });
-      if (count === 0) return { success: true } as const; // confirmed in the meantime
+      if (count === 0) return { success: false, error: "emailTaken" } as const; // confirmed in the meantime
     } else {
       await prisma.user.create({
         data: { name, email, password: hashedPassword },

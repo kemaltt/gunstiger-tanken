@@ -63,7 +63,8 @@
     "login": "Anmelden",
     "success": "Bestätigungs-E-Mail gesendet! Bitte überprüfen Sie Ihr Postfach.",
     "failed": "Registrierung fehlgeschlagen",
-    "loading": "Wird registriert..."
+    "loading": "Wird registriert...",
+    "emailTaken": "Diese E-Mail-Adresse ist bereits registriert. Bitte melden Sie sich an."
   },
   "ForgotPassword": {
     "title": "Passwort vergessen?",

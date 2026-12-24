@@ -143,31 +143,3 @@ export const sendPasswordResetEmail = async (email: string, token: string) => {
     html: emailTemplate(content),
   });
 };
-
-export const sendAccountExistsEmail = async (email: string) => {
-  const loginLink = `${domain}/?login=true`;
-  const resetLink = `${domain}/forgot-password`;
-
-  const content = `
-    <h2 style="margin: 0 0 20px 0; color: #1e293b; font-size: 24px; font-weight: 600;">
-      Sie haben bereits ein Konto
-    </h2>
-    <p style="margin: 0 0 20px 0; color: #475569; font-size: 16px; line-height: 1.6;">
-      Jemand hat versucht, sich mit dieser E-Mail-Adresse zu registrieren. Für diese Adresse besteht bereits ein Konto.
-    </p>
-    <p style="margin: 0 0 20px 0; color: #475569; font-size: 16px; line-height: 1.6;">
-      <a href="${loginLink}" style="color: #0078BE;">Anmelden</a> oder
-      <a href="${resetLink}" style="color: #0078BE;">Passwort zurücksetzen</a>
-    </p>
-    <p style="margin: 0; color: #64748b; font-size: 14px; line-height: 1.6;">
-      Falls Sie das nicht waren, können Sie diese E-Mail ignorieren.
-    </p>
-  `;
-
-  await transporter.sendMail({
-    from: process.env.EMAIL_FROM,
-    to: email,
-    subject: "Sie haben bereits ein Konto - Günstiger Tanken",
-    html: emailTemplate(content),
-  });
-};

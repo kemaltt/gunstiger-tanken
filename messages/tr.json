@@ -63,7 +63,8 @@
     "login": "Giriş Yap",
     "success": "Doğrulama e-postası gönderildi! Lütfen gelen kutunuzu kontrol edin.",
     "failed": "Kayıt başarısız",
-    "loading": "Kayıt olunuyor..."
+    "loading": "Kayıt olunuyor...",
+    "emailTaken": "Bu e-posta adresi zaten kayıtlı. Lütfen giriş yapın."
   },
   "ForgotPassword": {
     "title": "Şifremi Unuttum",

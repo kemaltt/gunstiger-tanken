@@ -63,7 +63,8 @@
     "login": "Login",
     "success": "Confirmation email sent! Please check your inbox.",
     "failed": "Registration failed",
-    "loading": "Registering..."
+    "loading": "Registering...",
+    "emailTaken": "This email address is already registered. Please log in."
   },
   "ForgotPassword": {
     "title": "Forgot Password?",
