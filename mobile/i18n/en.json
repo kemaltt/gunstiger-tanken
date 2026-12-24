@@ -81,5 +81,28 @@
     "home": "Discover",
     "stations": "Prices",
     "favorites": "Favorites"
+  },
+  "compare": {
+    "summary": "Average {{average}} €, cheapest {{cheapest}} €. Save up to {{amount}} € on 50 litres.",
+    "below": "{{cents}} ct below avg.",
+    "above": "{{cents}} ct above avg."
+  },
+  "history": {
+    "title": "Price range (7 days)",
+    "note": "Recorded when someone searches."
+  },
+  "target": {
+    "label": "Target price",
+    "hint": "We show it when you open the app and the price has been reached.",
+    "reached": "Target price reached",
+    "save": "Save",
+    "remove": "Remove",
+    "invalid": "Please enter a valid price, e.g. 1.599.",
+    "failed": "The target price could not be saved.",
+    "fuels": {
+      "diesel": "Diesel",
+      "e5": "Super E5",
+      "e10": "Super E10"
+    }
   }
 }

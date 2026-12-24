@@ -13,7 +13,7 @@ const memory = new Map<string, { count: number; expiresAt: number }>();
 let dbDisabledUntil = 0;
 
 export function getClientIp(headers: Headers): string {
-  // Vercel overwrites x-forwarded-for, so clients cannot spoof it there.
+  // The reverse proxy must overwrite this header, otherwise clients can spoof it.
   return headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
 }
 

@@ -1,3 +1,5 @@
+import { parsePrice } from "./validation";
+
 export const COMPLAINT_TYPES = {
   wrongStatusOpen: "none",
   wrongStatusClosed: "none",
@@ -39,10 +41,8 @@ export function parseCorrection(
   const text = String(value).trim();
 
   switch (kind) {
-    case "price": {
-      const price = text.replace(",", ".");
-      return /^\d\.\d{1,3}$/.test(price) && Number(price) >= 0.5 ? price : null;
-    }
+    case "price":
+      return parsePrice(text)?.toFixed(3) ?? null;
     case "postcode":
       return /^\d{5}$/.test(text) ? text : null;
     case "location": {

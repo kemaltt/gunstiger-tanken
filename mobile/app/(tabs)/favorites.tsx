@@ -3,15 +3,14 @@ import { View, Text, FlatList, TouchableOpacity, Image } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { Heart, MapPin, Navigation, Info, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Favorites, FavoriteStation } from '@/utils/Favorites';
-import axios from 'axios';
-import Config from '@/constants/Config';
+import { Favorites, FavoriteStation, StationPrices, fetchPrices, reachedPrice } from '@/utils/Favorites';
 import { RefreshControl } from 'react-native';
 
 export default function FavoritesScreen() {
   const { t } = useTranslation();
   const [favorites, setFavorites] = useState<FavoriteStation[]>([]);
 
+  const [prices, setPrices] = useState<Record<string, StationPrices>>({});
   const [refreshing, setRefreshing] = useState(false);
 
   useFocusEffect(
@@ -30,15 +29,7 @@ export default function FavoritesScreen() {
 
   const updatePrices = async (currentFavs: FavoriteStation[]) => {
     try {
-      // The prices endpoint accepts at most 10 stations per request.
-      const chunks: string[] = [];
-      for (let i = 0; i < currentFavs.length; i += 10) {
-        chunks.push(currentFavs.slice(i, i + 10).map(f => f.id).join(','));
-      }
-      const responses = await Promise.all(
-        chunks.map(ids => axios.get(`${Config.API_BASE_URL}/prices`, { params: { ids } }))
-      );
-      const prices = Object.assign({}, ...responses.map(r => r.data.prices));
+      const prices = await fetchPrices(currentFavs.map(f => f.id));
 
       if (Object.keys(prices).length > 0) {
         // Merge new prices into favorites list for display (but maybe not save to storage to avoid overwrite race? 
@@ -70,6 +61,7 @@ export default function FavoritesScreen() {
           return station;
         });
         setFavorites(updatedFavs);
+        setPrices(prices);
       }
     } catch (error) {
       console.error('Failed to update prices:', error);
@@ -112,6 +104,11 @@ export default function FavoritesScreen() {
         </View>
         <ChevronRight size={18} color="#334155" />
       </View>
+      {item.target && (
+        <Text className={`text-xs mt-3 ${reachedPrice(item, prices[item.id]) ? 'text-green-500 font-bold' : 'text-gray-400'}`}>
+          {t(reachedPrice(item, prices[item.id]) ? 'target.reached' : 'target.label')}: {t(`target.fuels.${item.target.fuel}`)} ≤ {item.target.price.toFixed(3)}€
+        </Text>
+      )}
     </TouchableOpacity>
   );
 

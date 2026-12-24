@@ -98,6 +98,8 @@ model Favorite {
   stationId  String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   station    Station  @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  targetFuel  String? // "diesel", "e5" or "e10"
+  targetPrice Float?
   createdAt  DateTime @default(now())
 
   @@unique([userId, stationId])
@@ -109,4 +111,17 @@ model RateLimit {
   expiresAt BigInt // Unix time in milliseconds
 
   @@index([expiresAt])
+}
+
+// Prices of a station while they were seen unchanged. Times are Unix milliseconds.
+model PriceRecord {
+  stationId String
+  firstSeen BigInt
+  lastSeen  BigInt
+  e5        Float?
+  e10       Float?
+  diesel    Float?
+
+  @@id([stationId, firstSeen])
+  @@index([lastSeen])
 }

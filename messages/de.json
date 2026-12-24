@@ -157,5 +157,31 @@
   "Footer": {
     "prices": "Preisdaten:",
     "geodata": "Geodaten:"
+  },
+  "Comparison": {
+    "summary": "{fuel} in dieser Gegend: Durchschnitt {average} €, günstigster Preis {cheapest} €.",
+    "savings": "Bis zu {amount} € sparen bei {liters} Litern.",
+    "below": "{cents} ct unter Ø",
+    "above": "{cents} ct über Ø",
+    "average": "Durchschnitt"
+  },
+  "PriceHistory": {
+    "title": "Preisverlauf (7 Tage)",
+    "low": "Tief",
+    "high": "Hoch",
+    "empty": "Für diesen Kraftstoff sind noch keine Preise erfasst. Der Verlauf wächst mit jeder Suche.",
+    "note": "Erfasst, wenn hier jemand sucht. Gepunktet: Der genaue Zeitpunkt der Änderung ist unbekannt.",
+    "table": "Als Tabelle anzeigen"
+  },
+  "TargetPrice": {
+    "set": "Zielpreis festlegen",
+    "label": "Zielpreis",
+    "fuel": "Kraftstoff",
+    "reached": "Zielpreis erreicht",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "cancel": "Abbrechen",
+    "invalid": "Bitte geben Sie einen gültigen Preis ein, z. B. 1,599.",
+    "failed": "Der Zielpreis konnte nicht gespeichert werden."
   }
 }

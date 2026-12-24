@@ -81,5 +81,28 @@
     "home": "Entdecken",
     "stations": "Preise",
     "favorites": "Favoriten"
+  },
+  "compare": {
+    "summary": "Durchschnitt {{average}} €, günstigster Preis {{cheapest}} €. Bis zu {{amount}} € sparen bei 50 Litern.",
+    "below": "{{cents}} ct unter Ø",
+    "above": "{{cents}} ct über Ø"
+  },
+  "history": {
+    "title": "Preisspanne (7 Tage)",
+    "note": "Erfasst, wenn jemand sucht."
+  },
+  "target": {
+    "label": "Zielpreis",
+    "hint": "Wir zeigen es Ihnen beim Öffnen der App, wenn der Preis erreicht ist.",
+    "reached": "Zielpreis erreicht",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "invalid": "Bitte geben Sie einen gültigen Preis ein, z. B. 1,599.",
+    "failed": "Der Zielpreis konnte nicht gespeichert werden.",
+    "fuels": {
+      "diesel": "Diesel",
+      "e5": "Super E5",
+      "e10": "Super E10"
+    }
   }
 }

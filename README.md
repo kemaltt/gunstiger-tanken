@@ -147,6 +147,21 @@ npm run dev
 
 Uygulama [http://localhost:4000](http://localhost:4000) adresinde çalışacaktır.
 
+## 🖥️ Kendi Sunucunda Yayınlama
+
+Sunucuda Docker ve alan adının sunucuya yönlendirilmiş DNS kaydı gerekir.
+
+1. Proje klasöründe `.env.production` oluşturun: `DATABASE_URL`, `AUTH_SECRET`, `TANKERKOENIG_API_KEY` ve `EMAIL_*` değişkenleri. `FRONTEND_URL` ve `AUTH_URL` alan adından otomatik ayarlanır.
+2. Aynı klasörde alan adını içeren bir `.env` oluşturun: `DOMAIN=tanken.kemaldev.com`
+3. Veritabanı tablolarını güncelleyin (`DATABASE_URL` canlı veritabanını göstermeli): `npx prisma db push`
+4. Başlatın (sertifika otomatik alınır, 80 ve 443 portları açık olmalı):
+
+```bash
+docker compose --profile proxy up -d --build
+```
+
+Sunucuda zaten nginx gibi bir proxy varsa `--profile proxy` yazmayın ve isteği `127.0.0.1:4000` adresine yönlendirin. Proxy `X-Forwarded-For` başlığını istemcinin IP adresiyle **değiştirmelidir** (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`), aksi halde deneme sınırları aşılabilir.
+
 ## 🚀 Kullanım
 
 ### Benzin İstasyonu Arama

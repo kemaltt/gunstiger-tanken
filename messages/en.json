@@ -157,5 +157,31 @@
   "Footer": {
     "prices": "Price data:",
     "geodata": "Geodata:"
+  },
+  "Comparison": {
+    "summary": "{fuel} in this area: average {average} €, cheapest {cheapest} €.",
+    "savings": "Save up to {amount} € on {liters} litres.",
+    "below": "{cents} ct below avg.",
+    "above": "{cents} ct above avg.",
+    "average": "average"
+  },
+  "PriceHistory": {
+    "title": "Price history (7 days)",
+    "low": "Low",
+    "high": "High",
+    "empty": "No prices recorded for this fuel yet. The history grows with every search.",
+    "note": "Recorded when someone searches here. Dotted: the exact time of the change is unknown.",
+    "table": "Show as table"
+  },
+  "TargetPrice": {
+    "set": "Set target price",
+    "label": "Target price",
+    "fuel": "Fuel type",
+    "reached": "Target price reached",
+    "save": "Save",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "invalid": "Please enter a valid price, e.g. 1.599.",
+    "failed": "The target price could not be saved."
   }
 }

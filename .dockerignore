@@ -1,0 +1,7 @@
+.git
+.next
+.env*
+node_modules
+mobile
+prisma/*.db
+*.md

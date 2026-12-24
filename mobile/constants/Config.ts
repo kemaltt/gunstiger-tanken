@@ -1,5 +1,5 @@
-// Production URL (Vercel)
-const PROD_URL = "https://gunstiger-tanken.vercel.app/api";
+// Production URL
+const PROD_URL = "https://tanken.kemaldev.com/api";
 
 // Local Development Settings
 // WARN: Update API_IP if your computer's IP changes

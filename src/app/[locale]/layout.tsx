@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { Sidebar } from "@/components/Sidebar";
 import { FavoritesProvider } from "@/contexts/FavoritesContext";
 import { FavoritesPanel } from "@/components/FavoritesPanel";
+import { TargetPriceNotifier } from "@/components/TargetPriceNotifier";
 import { SidebarProvider } from "@/contexts/SidebarContext";
 import { SessionProvider } from "@/components/SessionProvider";
 import { NextIntlClientProvider } from 'next-intl';
@@ -48,6 +49,7 @@ export default async function LocaleLayout({
                 <Navbar />
                 <Sidebar />
                 <FavoritesPanel />
+                <TargetPriceNotifier />
                 <main className="relative">{children}</main>
                 <Footer />
               </FavoritesProvider>

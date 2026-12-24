@@ -3,7 +3,8 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getPrices, getStationDetail, type StationPrices } from "@/lib/tankerkoenig";
-import { isStationId } from "@/lib/validation";
+import { FUELS, type Fuel } from "@/lib/search";
+import { isStationId, parsePrice } from "@/lib/validation";
 
 export async function toggleFavorite(stationId: string) {
   try {
@@ -126,6 +127,17 @@ export async function getFavorites() {
   }
 }
 
+async function fetchPrices(stationIds: string[]): Promise<Record<string, StationPrices>> {
+  const ids = stationIds.filter(isStationId).slice(0, 50); // at most five upstream requests
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
+
+  const results = await Promise.all(
+    chunks.map((chunk) => getPrices(chunk).catch(() => ({})))
+  );
+  return Object.assign({}, ...results);
+}
+
 /** Current prices of the user's favorites, keyed by station id. */
 export async function getFavoritePrices(): Promise<Record<string, StationPrices>> {
   const session = await auth();
@@ -135,15 +147,52 @@ export async function getFavoritePrices(): Promise<Record<string, StationPrices>
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
     select: { stationId: true },
-    take: 50, // at most five upstream requests
   });
-  const ids = favorites.map((f) => f.stationId).filter(isStationId);
+  return fetchPrices(favorites.map((f) => f.stationId));
+}
 
-  const chunks: string[][] = [];
-  for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
+/** Sets or, with null, removes the target price of a favorite. */
+export async function setTargetPrice(
+  stationId: string,
+  target: { fuel: Fuel; price: number } | null
+): Promise<boolean> {
+  const session = await auth();
+  if (!session?.user?.id || typeof stationId !== "string") return false;
 
-  const results = await Promise.all(
-    chunks.map((chunk) => getPrices(chunk).catch(() => ({})))
-  );
-  return Object.assign({}, ...results);
+  let data: { targetFuel: string | null; targetPrice: number | null } = {
+    targetFuel: null,
+    targetPrice: null,
+  };
+  if (target) {
+    const price = parsePrice(target.price);
+    if (price === null || !Object.hasOwn(FUELS, target.fuel)) return false;
+    data = { targetFuel: target.fuel, targetPrice: price };
+  }
+
+  const { count } = await prisma.favorite.updateMany({
+    where: { userId: session.user.id, stationId },
+    data,
+  });
+  return count === 1;
+}
+
+/** Open favorites whose current price is at or below the target. */
+export async function getReachedTargets() {
+  const session = await auth();
+  if (!session?.user?.id) return [];
+
+  const favorites = await prisma.favorite.findMany({
+    where: { userId: session.user.id, targetFuel: { not: null }, targetPrice: { not: null } },
+    include: { station: true },
+  });
+  const prices = await fetchPrices(favorites.map((f) => f.stationId));
+
+  return favorites.flatMap(({ stationId, station, targetFuel, targetPrice }) => {
+    const fuel = targetFuel as Fuel;
+    const current = prices[stationId];
+    const price = current?.status === "open" ? current[fuel] : undefined;
+    return price && price <= targetPrice!
+      ? [{ name: `${station.brand || station.name}, ${station.place}`, fuel, price }]
+      : [];
+  });
 }

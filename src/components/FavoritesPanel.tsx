@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import { getFavoritePrices, getFavorites, toggleFavorite } from "@/actions/favorites";
 import { FUELS, type Fuel as FuelType } from "@/lib/search";
 import type { StationPrices } from "@/lib/tankerkoenig";
+import { TargetPriceForm, type Target } from "@/components/TargetPriceForm";
 import { Link, useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -33,6 +34,15 @@ export function FavoritesPanel() {
       loadFavorites();
     }
   }, [isFavoritesOpen, session]);
+
+  const getTarget = (fav: any): Target | null =>
+    fav.targetFuel && fav.targetPrice ? { fuel: fav.targetFuel, price: fav.targetPrice } : null;
+
+  const isTargetReached = (fav: any): boolean => {
+    const target = getTarget(fav);
+    const price = target && getStatus(fav) === "open" && prices[fav.stationId]?.[target.fuel];
+    return Boolean(target && price && price <= target.price);
+  };
 
   const loadFavorites = async () => {
     setLoading(true);
@@ -156,11 +166,14 @@ export function FavoritesPanel() {
                 ) : (
                   <div className="flex flex-col gap-3">
                     {filteredFavorites.map((fav) => (
-                      <Link
+                      <div
                         key={fav.id}
+                        className="flex flex-col gap-3 rounded-lg border border-transparent bg-white p-4 shadow-sm transition-all hover:border-[#0078BE]/30 hover:shadow-md"
+                      >
+                      <Link
                         href={`/?q=${encodeURIComponent(fav.station.postCode + " " + fav.station.place)}&type=diesel&r=5&id=${fav.station.id}`}
                         onClick={closeFavorites}
-                        className="group relative flex flex-col gap-1 rounded-lg bg-white p-4 shadow-sm transition-all hover:shadow-md border border-transparent hover:border-[#0078BE]/30"
+                        className="flex flex-col gap-1"
                       >
                         <div className="flex items-start justify-between">
                           <h3 className="font-bold text-[#003050] line-clamp-1">
@@ -200,6 +213,19 @@ export function FavoritesPanel() {
                           </dl>
                         )}
                       </Link>
+                        <TargetPriceForm
+                          stationId={fav.stationId}
+                          target={getTarget(fav)}
+                          reached={isTargetReached(fav)}
+                          onChange={(target) =>
+                            setFavorites((prev) => prev.map((f) =>
+                              f.id === fav.id
+                                ? { ...f, targetFuel: target?.fuel ?? null, targetPrice: target?.price ?? null }
+                                : f
+                            ))
+                          }
+                        />
+                      </div>
                     ))}
                   </div>
                 )}

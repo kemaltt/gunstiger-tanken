@@ -157,5 +157,31 @@
   "Footer": {
     "prices": "Fiyat verileri:",
     "geodata": "Harita verileri:"
+  },
+  "Comparison": {
+    "summary": "Bu bölgede {fuel}: ortalama {average} €, en ucuz {cheapest} €.",
+    "savings": "{liters} litrede {amount} € kadar tasarruf.",
+    "below": "ort. {cents} ct altında",
+    "above": "ort. {cents} ct üstünde",
+    "average": "ortalama"
+  },
+  "PriceHistory": {
+    "title": "Fiyat geçmişi (7 gün)",
+    "low": "En düşük",
+    "high": "En yüksek",
+    "empty": "Bu yakıt için henüz kayıtlı fiyat yok. Geçmiş her aramayla büyür.",
+    "note": "Burada arama yapıldıkça kaydedilir. Noktalı çizgi: değişimin tam zamanı bilinmiyor.",
+    "table": "Tablo olarak göster"
+  },
+  "TargetPrice": {
+    "set": "Hedef fiyat belirle",
+    "label": "Hedef fiyat",
+    "fuel": "Yakıt türü",
+    "reached": "Hedef fiyata ulaşıldı",
+    "save": "Kaydet",
+    "remove": "Kaldır",
+    "cancel": "Vazgeç",
+    "invalid": "Lütfen geçerli bir fiyat girin, ör. 1,599.",
+    "failed": "Hedef fiyat kaydedilemedi."
   }
 }

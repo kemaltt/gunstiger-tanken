@@ -7,6 +7,8 @@ import { headers } from "next/headers";
 import { StationList } from "@/components/StationList";
 import { StationDetail } from "@/components/StationDetail";
 import { geocodeAddress } from "@/lib/geocoding";
+import { comparePrices } from "@/lib/comparison";
+import { getPriceHistory } from "@/lib/price-history";
 import { checkMemoryLimit, getClientIp } from "@/lib/rate-limit";
 import { parseSearch, type Search } from "@/lib/search";
 import { getStationDetail, getStations } from "@/lib/tankerkoenig";
@@ -17,17 +19,17 @@ async function findStations(search: Search) {
     search.lat !== undefined && search.lng !== undefined && !search.q
       ? { lat: search.lat, lon: search.lng }
       : await geocodeAddress(search.q!);
-  if (!position) return { stations: [], center: [0, 0] as [number, number] };
+  if (!position) return { stations: [], comparison: null, center: [0, 0] as [number, number] };
 
   const all = await getStations(position.lat, position.lon, "all", search.r);
-  const stations = all
-    .map((station) => ({ ...station, price: station[search.type] }))
-    .filter((station) => !search.open || station.isOpen);
+  const priced = all.map((station) => ({ ...station, price: station[search.type] }));
+  const comparison = comparePrices(priced);
+  const stations = priced.filter((station) => !search.open || station.isOpen);
   // The API already sorts by distance.
   if (search.sort === "price") {
     stations.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
   }
-  return { stations, center: [position.lat, position.lon] as [number, number] };
+  return { stations, comparison, center: [position.lat, position.lon] as [number, number] };
 }
 
 async function loadContent(search: Search, id: string | undefined) {
@@ -35,9 +37,9 @@ async function loadContent(search: Search, id: string | undefined) {
   if (!checkMemoryLimit(`page:${ip}`, { max: 60, windowSeconds: 60 })) return null;
 
   try {
-    return id
-      ? { station: await getStationDetail(id) }
-      : await findStations(search);
+    if (!id) return await findStations(search);
+    const [station, history] = await Promise.all([getStationDetail(id), getPriceHistory(id)]);
+    return { station, history };
   } catch {
     return null; // Already logged where it failed.
   }
@@ -96,9 +98,9 @@ export default async function Home({
               {content === null ? (
                 <p className="py-10 text-center text-xl text-white">{tInfo('unavailable')}</p>
               ) : "station" in content ? (
-                <StationDetail station={content.station} search={search} />
+                <StationDetail station={content.station} history={content.history} search={search} />
               ) : (
-                <StationList stations={content.stations} center={content.center} search={search} />
+                <StationList stations={content.stations} center={content.center} comparison={content.comparison} search={search} />
               )}
             </div>
           ) : (

@@ -3,17 +3,20 @@ import { getTranslations } from "next-intl/server";
 import { ComplaintForm } from "@/components/ComplaintForm";
 import { FavoriteButtonFull } from "@/components/FavoriteButtonFull";
 import { NavigationDropdown } from "@/components/NavigationDropdown";
+import { PriceHistory } from "@/components/PriceHistory";
 import { StationMap } from "@/components/StationMap";
 import { Link } from "@/i18n/routing";
+import type { PricePeriod } from "@/lib/price-history";
 import { FUELS, searchHref, type Fuel, type Search } from "@/lib/search";
 import type { StationDetails } from "@/lib/tankerkoenig";
 
 interface StationDetailProps {
   station: StationDetails;
+  history: PricePeriod[];
   search: Search;
 }
 
-export async function StationDetail({ station, search }: StationDetailProps) {
+export async function StationDetail({ station, history, search }: StationDetailProps) {
   const t = await getTranslations('StationDetail');
   const tInfo = await getTranslations('StationInfo');
 
@@ -90,6 +93,8 @@ export async function StationDetail({ station, search }: StationDetailProps) {
           <StationMap station={{ ...station, price: station[search.type] }} />
         </div>
       </div>
+
+      <PriceHistory history={history} initialFuel={search.type} />
 
       {/* Prices Section */}
       <div className="bg-[#003050] p-6 text-white">

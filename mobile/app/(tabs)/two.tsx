@@ -92,6 +92,23 @@ export default function ResultsScreen() {
     }
   };
 
+  const openPrices = stations.flatMap((s) => (s.isOpen && s.price ? [s.price] : []));
+  const average =
+    openPrices.length >= 3
+      ? openPrices.reduce((sum, price) => sum + price, 0) / openPrices.length
+      : null;
+
+  const renderDifference = (station: Station) => {
+    if (average === null || !station.isOpen || !station.price) return null;
+    const cents = Math.round((station.price - average) * 1000) / 10;
+    if (Math.abs(cents) < 0.5) return null;
+    return (
+      <Text className={`text-[10px] font-bold ${cents < 0 ? 'text-green-500' : 'text-red-400'}`}>
+        {cents < 0 ? '▼' : '▲'} {t(cents < 0 ? 'compare.below' : 'compare.above', { cents: Math.abs(cents).toFixed(1) })}
+      </Text>
+    );
+  };
+
   const renderStation = ({ item }: { item: Station }) => (
     <TouchableOpacity 
       className="bg-[#0f172a]/80 mx-4 mb-4 rounded-3xl p-5 border border-white/5 shadow-2xl"
@@ -107,6 +124,7 @@ export default function ResultsScreen() {
             {item.price ? item.price.toFixed(3) : '---'}
             <Text className="text-xs text-blue-400/60 font-medium ml-0.5">€</Text>
           </Text>
+          {renderDifference(item)}
           <Text className={`text-[10px] font-black uppercase mt-1 tracking-tighter ${item.isOpen ? 'text-green-500' : 'text-red-500'}`}>
             {item.isOpen ? t('common.open') : t('common.closed')}
           </Text>
@@ -155,6 +173,17 @@ export default function ResultsScreen() {
           renderItem={renderStation}
           contentContainerStyle={{ paddingTop: 16, paddingBottom: 100 }}
           showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            average !== null ? (
+              <Text className="text-gray-300 text-sm mx-5 mb-4">
+                {t('compare.summary', {
+                  average: average.toFixed(3),
+                  cheapest: Math.min(...openPrices).toFixed(3),
+                  amount: ((average - Math.min(...openPrices)) * 50).toFixed(2),
+                })}
+              </Text>
+            ) : null
+          }
           ListFooterComponent={<Attribution />}
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center mt-20 px-10">

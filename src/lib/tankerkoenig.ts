@@ -1,5 +1,7 @@
 import type { ComplaintData } from "./complaint";
 import { getMockStations } from "./mock-tankerkoenig";
+import { recordPrices } from "./price-history";
+import { fetchCached } from "./upstream";
 
 const API_KEY = process.env.TANKERKOENIG_API_KEY;
 const BASE_URL = "https://creativecommons.tankerkoenig.de/json/list.php";
@@ -39,6 +41,13 @@ export type StationPrices = { status: "open" | "closed" | "no prices" } & Partia
 const toPrice = (value: unknown) =>
   typeof value === "number" && value > 0 ? value : null;
 
+const toPrices = (station: { id: string; e5?: unknown; e10?: unknown; diesel?: unknown }) => ({
+  id: station.id,
+  e5: toPrice(station.e5),
+  e10: toPrice(station.e10),
+  diesel: toPrice(station.diesel),
+});
+
 const FUEL_TYPES = ["e5", "e10", "diesel", "all"];
 const DEFAULT_RADIUS_KM = 5;
 const MAX_RADIUS_KM = 25; // limit of the TankerKoenig API
@@ -65,23 +74,23 @@ export async function getStations(
     return getMockStations(lat, lng, rad);
   }
 
-  const apiSort = type === "all" ? "dist" : sort;
-  const url = `${BASE_URL}?lat=${lat}&lng=${lng}&rad=${rad}&sort=${apiSort}&type=${type}&apikey=${API_KEY}`;
+  // Always request all fuels, so that every search shares one cache entry and the
+  // price history gets complete rows. The API sorts these results by distance.
+  const url = `${BASE_URL}?lat=${lat}&lng=${lng}&rad=${rad}&sort=dist&type=all&apikey=${API_KEY}`;
 
   try {
-    const response = await fetch(url, { next: { revalidate: 300 } });
-    if (!response.ok) {
-      throw new Error(`TankerKoenig API HTTP Error: ${response.status}`);
-    }
+    const data = await fetchCached<{ ok: boolean; stations: TankerKoenigStation[] }>(
+      url,
+      5 * 60 * 1000,
+      ({ stations }) => {
+        void recordPrices(stations.filter((s) => s.isOpen).map(toPrices));
+      }
+    );
 
-    const data = await response.json();
-    if (!data.ok) {
-      throw new Error(`TankerKoenig API Error: ${data.message}`);
-    }
-
-    const stations: TankerKoenigStation[] = data.stations.map(
-      (station: TankerKoenigStation) => ({
-        id: station.id,
+    const stations = data.stations.map((station) => {
+      const prices = toPrices(station);
+      return {
+        ...prices,
         name: station.name,
         brand: station.brand,
         street: station.street,
@@ -89,18 +98,14 @@ export async function getStations(
         lat: station.lat,
         lng: station.lng,
         dist: station.dist,
-        price: toPrice(station.price ?? station[type === "all" ? "diesel" : type]),
-        diesel: toPrice(station.diesel),
-        e5: toPrice(station.e5),
-        e10: toPrice(station.e10),
+        price: prices[type === "all" ? "diesel" : type],
         isOpen: station.isOpen,
         houseNumber: station.houseNumber,
         postCode: station.postCode,
-      })
-    );
+      };
+    });
 
-    // The API ignores the sort order for type "all".
-    if (type === "all" && sort === "price") {
+    if (sort === "price") {
       stations.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
     }
 
@@ -120,24 +125,16 @@ export async function getStationDetail(id: string): Promise<StationDetails> {
   const url = `${DETAIL_URL}?id=${encodeURIComponent(id)}&apikey=${API_KEY}`;
 
   try {
-    const response = await fetch(url, { next: { revalidate: 60 } }); // Cache for 1 minute
-    if (!response.ok) {
-      throw new Error(
-        `TankerKoenig Detail API HTTP Error: ${response.status} ${response.statusText}`
-      );
-    }
-
-    const data = await response.json();
-    if (!data.ok) {
-      throw new Error(data.message || "Station not found");
-    }
-
-    const station = data.station;
+    const { station } = await fetchCached<{ ok: boolean; station: StationDetails }>(
+      url,
+      60 * 1000,
+      ({ station }) => {
+        if (station.isOpen) void recordPrices([toPrices(station)]);
+      }
+    );
     return {
       ...station,
-      diesel: toPrice(station.diesel),
-      e5: toPrice(station.e5),
-      e10: toPrice(station.e10),
+      ...toPrices(station),
       openingTimes: station.openingTimes ?? [],
       overrides: station.overrides ?? [],
       wholeDay: station.wholeDay === true,
@@ -158,15 +155,15 @@ export async function getPrices(ids: string[]): Promise<Record<string, StationPr
   const url = `${PRICES_URL}?ids=${limitedIds.map(encodeURIComponent).join(",")}&apikey=${API_KEY}`;
 
   try {
-    const response = await fetch(url, { next: { revalidate: 60 } });
-    if (!response.ok) {
-      throw new Error(`Price Fetch HTTP Error: ${response.status}`);
-    }
-    const data = await response.json();
-    if (!data.ok) {
-      throw new Error(data.message || "Failed to fetch prices");
-    }
-    return data.prices;
+    const { prices } = await fetchCached<{ ok: boolean; prices: Record<string, StationPrices> }>(
+      url,
+      60 * 1000,
+      ({ prices }) => {
+        const open = Object.entries(prices).filter(([, price]) => price.status === "open");
+        void recordPrices(open.map(([id, price]) => toPrices({ id, ...price })));
+      }
+    );
+    return prices;
   } catch (error) {
     console.error("Failed to fetch prices:", error);
     throw error;

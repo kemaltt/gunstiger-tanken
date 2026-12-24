@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      FRONTEND_URL: https://${DOMAIN:?Set DOMAIN}
+      AUTH_URL: https://${DOMAIN}
+      AUTH_TRUST_HOST: "true"
+    # Only reachable through a reverse proxy on this machine. The rate limits
+    # rely on the proxy replacing X-Forwarded-For.
+    ports:
+      - "127.0.0.1:4000:4000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # HTTPS with automatic certificates. Start with "--profile proxy"; leave it
+  # out if the server already has a reverse proxy.
+  caddy:
+    image: caddy:2
+    profiles: [proxy]
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  caddy_data:

@@ -21,6 +21,14 @@ export function isValidPassword(value: unknown): value is string {
   );
 }
 
+/** Parses a fuel price in EUR per litre, with a comma or a point; null if implausible. */
+export function parsePrice(value: unknown): number | null {
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  const text = String(value).trim().replace(",", ".");
+  const price = Number(text);
+  return /^\d(\.\d{1,3})?$/.test(text) && price >= 0.5 ? price : null;
+}
+
 export function isStationId(value: unknown): value is string {
   return typeof value === "string" && STATION_ID_PATTERN.test(value);
 }

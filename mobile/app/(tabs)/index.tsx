@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import Attribution from '@/components/Attribution';
 import Config from '@/constants/Config';
+import { Favorites, fetchPrices, reachedPrice } from '@/utils/Favorites';
 
 interface Station {
   id: string;
@@ -82,6 +83,21 @@ export default function HomeScreen() {
     // Request permission on mount and re-fetch if fuelType changes
     initLocation();
   }, [fuelType, radius]);
+
+  // Checked only when the app opens: TankerKoenig does not allow background polling.
+  useEffect(() => {
+    const checkTargets = async () => {
+      const targeted = (await Favorites.getAll()).filter((f) => f.target);
+      if (targeted.length === 0) return;
+      const prices = await fetchPrices(targeted.map((f) => f.id));
+      const lines = targeted.flatMap((f) => {
+        const price = reachedPrice(f, prices[f.id]);
+        return price ? [`${f.name}: ${t(`target.fuels.${f.target!.fuel}`)} ${price.toFixed(3)}€`] : [];
+      });
+      if (lines.length > 0) Alert.alert(t('target.reached'), lines.join('\n'));
+    };
+    checkTargets().catch((error) => console.error('Target check failed:', error));
+  }, []);
 
   const initLocation = async () => {
     try {

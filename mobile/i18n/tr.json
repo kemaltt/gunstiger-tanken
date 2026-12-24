@@ -81,5 +81,28 @@
     "home": "Keşfet",
     "stations": "Fiyatlar",
     "favorites": "Favori"
+  },
+  "compare": {
+    "summary": "Ortalama {{average}} €, en ucuz {{cheapest}} €. 50 litrede {{amount}} € kadar tasarruf.",
+    "below": "ort. {{cents}} ct altında",
+    "above": "ort. {{cents}} ct üstünde"
+  },
+  "history": {
+    "title": "Fiyat aralığı (7 gün)",
+    "note": "Arama yapıldıkça kaydedilir."
+  },
+  "target": {
+    "label": "Hedef fiyat",
+    "hint": "Fiyata ulaşıldığında uygulamayı açınca gösteririz.",
+    "reached": "Hedef fiyata ulaşıldı",
+    "save": "Kaydet",
+    "remove": "Kaldır",
+    "invalid": "Lütfen geçerli bir fiyat girin, ör. 1,599.",
+    "failed": "Hedef fiyat kaydedilemedi.",
+    "fuels": {
+      "diesel": "Diesel",
+      "e5": "Super E5",
+      "e10": "Super E10"
+    }
   }
 }

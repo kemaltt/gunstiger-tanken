@@ -7,6 +7,8 @@ import MapView, { Marker } from 'react-native-maps';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import Attribution from '@/components/Attribution';
+import PriceHistory from '@/components/PriceHistory';
+import TargetPrice from '@/components/TargetPrice';
 import Config from '@/constants/Config';
 import { Favorites } from '@/utils/Favorites';
 
@@ -265,6 +267,9 @@ export default function StationDetailScreen() {
               value={station.brand || t('common.independent')} 
             />
           </View>
+
+          {isFavorite && <TargetPrice stationId={station.id} />}
+          <PriceHistory stationId={station.id} />
 
           {/* Map Preview */}
           <View className="mt-8 h-48 rounded-3xl overflow-hidden border border-white/10 shadow-lg bg-gray-900">
