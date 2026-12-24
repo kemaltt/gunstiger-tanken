@@ -83,11 +83,16 @@
   },
   "NewVerification": {
     "title": "Email Verification",
-    "loading": "Verifying...",
     "success": "Email successfully verified!",
     "error": "Verification failed!",
     "backToLogin": "Back to Login",
-    "invalidToken": "Invalid Token"
+    "invalidToken": "Invalid Token",
+    "hint": "Enter the password you chose when you registered.",
+    "passwordLabel": "Password",
+    "submit": "Confirm email",
+    "wrongPassword": "The password is incorrect. Setting a new password also confirms your email address.",
+    "tooManyRequests": "Too many attempts. Please try again later.",
+    "setNewPassword": "Set a new password"
   },
   "StationDetail": {
     "openingHours": "Opening Hours",

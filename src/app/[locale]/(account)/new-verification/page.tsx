@@ -1,57 +1,76 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { newVerification } from "@/actions/new-verification";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 
+type Status = "success" | "invalidToken" | "wrongPassword" | "tooManyRequests" | "error";
+
 function VerificationForm() {
-  const [result, setResult] = useState<"success" | "invalidToken" | "error">();
   const token = useSearchParams().get("token");
   const router = useRouter();
   const t = useTranslations('NewVerification');
 
-  useEffect(() => {
-    if (!token) return;
-    newVerification(token)
-      .then((data) => {
-        setResult(data.success ? "success" : "invalidToken");
-        if (data.success) setTimeout(() => router.push("/?login=true"), 2000);
-      })
-      .catch(() => setResult("error"));
-  }, [token, router]);
+  const [password, setPassword] = useState("");
+  const [pending, setPending] = useState(false);
+  const [status, setStatus] = useState<Status | undefined>(token ? undefined : "invalidToken");
+  const success = status === "success";
 
-  const status = token ? result : "invalidToken";
-  const success = status === "success" && t("success");
-  const error = status && status !== "success" && t(status);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus(undefined);
+    setPending(true);
+    try {
+      const result = await newVerification(token, password);
+      setStatus(result.success ? "success" : result.error);
+      if (result.success) setTimeout(() => router.push("/?login=true"), 2000);
+    } catch {
+      setStatus("error");
+    }
+    setPending(false);
+  };
 
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md rounded-ui-card border bg-panel p-6 sm:p-8 text-center">
-        <h1 className="mb-6 text-[28px] font-extrabold leading-tight tracking-tight">{t('title')}</h1>
-        
-        {!success && !error && (
-          <div className="flex justify-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-transparent"></div>
-          </div>
-        )}
+    <div className="w-full max-w-md rounded-ui-card border bg-panel p-6 sm:p-8">
+      <h1 className="mb-6 text-center text-[28px] font-extrabold leading-tight tracking-tight">{t('title')}</h1>
 
-        {success && (
-          <div className="rounded-ui bg-soft p-3 font-semibold text-good">
-            {success}
-          </div>
-        )}
-
-        {error && (
-          <div className="rounded-ui bg-soft p-3 font-semibold text-bad">
-            {error}
-          </div>
-        )}
-        
-        <div className="mt-4">
-            <Link href="/?login=true" className="btn-text">{t('backToLogin')}</Link>
+      {status && (
+        <div
+          role="status"
+          className={`mb-4 rounded-ui bg-soft p-3 font-semibold ${success ? "text-good" : "text-bad"}`}
+        >
+          {t(status)}
+          {status === "wrongPassword" && (
+            <Link href="/forgot-password" className="mt-1 block underline">{t('setNewPassword')}</Link>
+          )}
         </div>
+      )}
+
+      {!success && status !== "invalidToken" && (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <p>{t('hint')}</p>
+          <div>
+            <label htmlFor="password" className="mb-1 block font-semibold">{t('passwordLabel')}</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              className="field"
+            />
+          </div>
+          <button type="submit" disabled={pending} className="btn-primary w-full">
+            {t('submit')}
+          </button>
+        </form>
+      )}
+
+      <div className="mt-4 text-center">
+        <Link href="/?login=true" className="btn-text">{t('backToLogin')}</Link>
       </div>
     </div>
   );
@@ -59,8 +78,10 @@ function VerificationForm() {
 
 export default function NewVerificationPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <VerificationForm />
-    </Suspense>
+    <div className="flex flex-1 items-center justify-center px-4 py-10">
+      <Suspense fallback={<div>Loading...</div>}>
+        <VerificationForm />
+      </Suspense>
+    </div>
   );
 }

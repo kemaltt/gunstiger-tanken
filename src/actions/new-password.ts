@@ -40,6 +40,11 @@ export async function newPassword(password: string, token: string | null) {
       where: { email: existingToken.email },
       data: { password: hashedPassword },
     });
+    // The link was sent to this address, so it is confirmed as well.
+    await tx.user.updateMany({
+      where: { email: existingToken.email, emailVerified: null },
+      data: { emailVerified: new Date() },
+    });
     return result.count === 1;
   });
 

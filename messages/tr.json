@@ -83,11 +83,16 @@
   },
   "NewVerification": {
     "title": "E-posta Doğrulama",
-    "loading": "Doğrulanıyor...",
     "success": "E-posta başarıyla doğrulandı!",
     "error": "Doğrulama başarısız!",
     "backToLogin": "Girişe Dön",
-    "invalidToken": "Geçersiz Token"
+    "invalidToken": "Geçersiz Token",
+    "hint": "Kayıt olurken seçtiğiniz şifreyi girin.",
+    "passwordLabel": "Şifre",
+    "submit": "E-postayı onayla",
+    "wrongPassword": "Şifre yanlış. Yeni bir şifre belirlediğinizde e-posta adresiniz de onaylanır.",
+    "tooManyRequests": "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin.",
+    "setNewPassword": "Yeni şifre belirle"
   },
   "StationDetail": {
     "openingHours": "Çalışma Saatleri",

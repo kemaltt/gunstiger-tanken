@@ -83,11 +83,16 @@
   },
   "NewVerification": {
     "title": "E-Mail Bestätigung",
-    "loading": "Bestätigung läuft...",
     "success": "E-Mail erfolgreich bestätigt!",
     "error": "Fehler bei der Bestätigung!",
     "backToLogin": "Zurück zum Login",
-    "invalidToken": "Ungültiger Token"
+    "invalidToken": "Ungültiger Token",
+    "hint": "Geben Sie das Passwort ein, das Sie bei der Registrierung gewählt haben.",
+    "passwordLabel": "Passwort",
+    "submit": "E-Mail bestätigen",
+    "wrongPassword": "Das Passwort stimmt nicht. Mit einem neuen Passwort wird Ihre E-Mail-Adresse ebenfalls bestätigt.",
+    "tooManyRequests": "Zu viele Versuche. Bitte versuchen Sie es später erneut.",
+    "setNewPassword": "Neues Passwort setzen"
   },
   "StationDetail": {
     "openingHours": "Öffnungszeiten",

@@ -36,7 +36,14 @@ export async function registerUser(formData: FormData) {
       return { success: true } as const;
     }
 
-    if (!existingUser) {
+    // The latest registration counts until the address is confirmed.
+    if (existingUser) {
+      const { count } = await prisma.user.updateMany({
+        where: { id: existingUser.id, emailVerified: null },
+        data: { name, password: hashedPassword },
+      });
+      if (count === 0) return { success: true } as const; // confirmed in the meantime
+    } else {
       await prisma.user.create({
         data: { name, email, password: hashedPassword },
       });
