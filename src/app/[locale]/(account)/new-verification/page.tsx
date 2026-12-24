@@ -1,46 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { newVerification } from "@/actions/new-verification";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 
 function VerificationForm() {
-  const [error, setError] = useState<string | undefined>();
-  const [success, setSuccess] = useState<string | undefined>();
-  const searchParams = useSearchParams();
-  const token = searchParams.get("token");
+  const [result, setResult] = useState<"success" | "invalidToken" | "error">();
+  const token = useSearchParams().get("token");
   const router = useRouter();
   const t = useTranslations('NewVerification');
 
-  const onSubmit = useCallback(() => {
-    if (success || error) return;
-
-    if (!token) {
-      setError(t('invalidToken'));
-      return;
-    }
-
+  useEffect(() => {
+    if (!token) return;
     newVerification(token)
       .then((data) => {
-        if (data.success) {
-          setSuccess(t('success'));
-          setTimeout(() => {
-            router.push("/?login=true");
-          }, 2000);
-        } else {
-          setError(t('invalidToken'));
-        }
+        setResult(data.success ? "success" : "invalidToken");
+        if (data.success) setTimeout(() => router.push("/?login=true"), 2000);
       })
-      .catch(() => {
-        setError(t('error'));
-      });
-  }, [token, success, error, router, t]);
+      .catch(() => setResult("error"));
+  }, [token, router]);
 
-  useEffect(() => {
-    onSubmit();
-  }, [onSubmit]);
+  const status = token ? result : "invalidToken";
+  const success = status === "success" && t("success");
+  const error = status && status !== "success" && t(status);
 
   return (
     <div className="flex flex-1 items-center justify-center px-4 py-10">

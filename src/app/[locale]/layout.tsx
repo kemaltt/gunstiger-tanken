@@ -9,7 +9,7 @@ import { TargetPriceNotifier } from "@/components/TargetPriceNotifier";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { SidebarProvider } from "@/contexts/SidebarContext";
 import { SessionProvider } from "@/components/SessionProvider";
-import { NextIntlClientProvider } from 'next-intl';
+import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { Toaster } from 'sonner';
 import { notFound } from 'next/navigation';
@@ -36,7 +36,7 @@ export default async function LocaleLayout({
   const {locale} = await params;
 
   // Ensure that the incoming `locale` is valid
-  if (!routing.locales.includes(locale as any)) {
+  if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
 

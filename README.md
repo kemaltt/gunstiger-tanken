@@ -164,10 +164,12 @@ Sunucuda zaten nginx gibi bir proxy varsa `--profile proxy` yazmayın ve isteği
 
 ### Docker'sız (tanken.kemaldev.com böyle çalışıyor)
 
-Uygulama `/var/www/tanken` klasöründe, `tanken` systemd servisi olarak `127.0.0.1:3007` adresinde çalışır; ayarları `/etc/tanken/web.env` dosyasındadır. nginx ve Cloudflare önünde durur. Güncellemek için sunucuda:
+Uygulama `/var/www/tanken` klasöründe, `tanken` systemd servisi olarak `127.0.0.1:3007` adresinde çalışır; ayarları `/etc/tanken/web.env` dosyasındadır. nginx ve Cloudflare önünde durur. `main` dalına yapılan her push, GitHub Actions ile (`.github/workflows/ci.yml`) denetlenir, derlenir ve sunucuda `/usr/local/bin/tanken-deploy` ile yayınlanır. Yeni sürüm açılmazsa betik eskisine döner. Yalnızca `mobile/` veya Markdown değişiklikleri yayın başlatmaz. Veritabanı şeması değişirse migration'ı push'tan önce elle uygulayın.
+
+Gerekirse sunucuda root olarak elle güncellemek için:
 
 ```bash
-sudo -u tanken -H bash -c 'cd /var/www/tanken && git pull --ff-only && npm ci && DATABASE_URL=postgresql://localhost/unused npx prisma generate && npm run build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/' && systemctl restart tanken
+sudo -u tanken -H /usr/local/bin/tanken-deploy
 ```
 
 ## 🚀 Kullanım

@@ -36,12 +36,7 @@ export async function GET(req: NextRequest) {
 
   const rad = parseFloat(searchParams.get("rad") || "5");
   const rawType = searchParams.get("type");
-  const validTypes = ["e5", "e10", "diesel", "all"];
-  const type = (validTypes.includes(rawType as any) ? rawType : "all") as
-    | "e5"
-    | "e10"
-    | "diesel"
-    | "all";
+  const type = (["e5", "e10", "diesel"] as const).find((fuel) => fuel === rawType) ?? "all";
   const sort = searchParams.get("sort") === "dist" ? "dist" : "price";
 
   try {
