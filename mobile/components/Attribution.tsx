@@ -1,13 +1,19 @@
-import { Linking, Text } from 'react-native';
+import { Linking } from "react-native";
+import { Txt } from "@/components/ui";
+import { useTheme } from "@/contexts/Settings";
 
 /** The TankerKoenig licence (CC BY 4.0) requires this attribution. */
-export default function Attribution() {
+export default function Attribution({ margin = 18 }: { margin?: number }) {
+  const t = useTheme();
   return (
-    <Text
-      className="text-gray-500 text-xs text-center mb-10"
-      onPress={() => Linking.openURL('https://www.tankerkoenig.de')}
+    <Txt
+      size={13}
+      color={t.sub}
+      accessibilityRole="link"
+      style={{ textAlign: "center", marginVertical: margin }}
+      onPress={() => Linking.openURL("https://www.tankerkoenig.de")}
     >
       Tankerkönig / MTS-K (CC BY 4.0)
-    </Text>
+    </Txt>
   );
 }

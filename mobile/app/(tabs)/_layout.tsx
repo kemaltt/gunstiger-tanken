@@ -1,51 +1,40 @@
-import React from 'react';
 import { Tabs } from 'expo-router';
-import { Search, Heart, Map } from 'lucide-react-native';
+import { Heart, Map, Search, SlidersHorizontal } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '@/contexts/Settings';
+
+const TABS = [
+  { name: 'index', label: 'tabs.home', Icon: Search },
+  { name: 'two', label: 'tabs.stations', Icon: Map },
+  { name: 'favorites', label: 'tabs.favorites', Icon: Heart },
+  { name: 'settings', label: 'tabs.settings', Icon: SlidersHorizontal },
+];
 
 export default function TabLayout() {
   const { t } = useTranslation();
+  const theme = useTheme();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#3b82f6',
-        tabBarInactiveTintColor: '#9ca3af',
-        tabBarStyle: {
-          backgroundColor: '#030712',
-          borderTopColor: 'rgba(255,255,255,0.05)',
-          paddingTop: 5,
-        },
-        headerStyle: {
-          backgroundColor: '#030712',
-        },
-        headerTitleStyle: {
-          color: '#ffffff',
-          fontWeight: 'bold',
-        },
-        headerShown: false
+        headerShown: false,
+        tabBarActiveTintColor: theme.tabFg,
+        tabBarInactiveTintColor: theme.sub,
+        tabBarStyle: { backgroundColor: theme.panel, borderTopColor: theme.line, paddingTop: 5 },
+        // The font of the dark theme is wider.
+        tabBarLabelStyle: { fontFamily: theme.fonts[700], fontSize: theme.dark ? 12 : 13 },
+        tabBarAllowFontScaling: false,
       }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          tabBarLabel: t('tabs.home'),
-          tabBarIcon: ({ color }) => <Search size={24} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="two"
-        options={{
-          tabBarLabel: t('tabs.stations'),
-          tabBarIcon: ({ color }) => <Map size={24} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="favorites"
-        options={{
-          tabBarLabel: t('tabs.favorites'),
-          tabBarIcon: ({ color }) => <Heart size={24} color={color} />,
-        }}
-      />
+      {TABS.map(({ name, label, Icon }) => (
+        <Tabs.Screen
+          key={name}
+          name={name}
+          options={{
+            title: t(label),
+            tabBarIcon: ({ color }) => <Icon size={24} color={color} />,
+          }}
+        />
+      ))}
     </Tabs>
   );
 }

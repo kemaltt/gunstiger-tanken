@@ -1,49 +1,45 @@
 {
   "common": {
-    "search": "Search",
     "loading": "Loading...",
     "error": "Error",
-    "km": "km",
-    "open": "OPEN",
-    "closed": "CLOSED",
-    "more": "More",
-    "less": "Less",
+    "open": "Open",
+    "closed": "Closed",
     "back": "Back",
     "directions": "Directions",
-    "diesel": "Diesel",
-    "independent": "Independent",
     "no_price": "No Price",
     "map_apple": "Apple Maps",
     "map_google": "Google Maps",
     "permission_denied": "Permission Denied",
     "permission_denied_desc": "Please enable location services to continue.",
     "location_error": "Error",
-    "location_error_desc": "Could not determine location."
-  },
-  "fuel_types": {
-    "e10": "Super E10",
-    "e5": "Super E5",
-    "superplus": "Super Plus",
-    "lpg": "LPG",
-    "cng": "CNG"
+    "location_error_desc": "Could not determine location.",
+    "close": "Close",
+    "retry": "Try again",
+    "page_missing": "This page does not exist.",
+    "go_home": "Go to the start page"
   },
   "home": {
     "title": "Cheap Fuel",
     "subtitle": "Discover the best prices",
     "location_placeholder": "Zip code or city",
-    "fuel_type": "Fuel Type",
     "search_radius": "Search Radius",
-    "select_language": "Select Language",
     "find_prices": "Find Prices",
-    "nearby_stations": "Nearby Stations",
-    "view_all": "View All",
-    "current_location": "Current Location",
-    "show_closest": "Show closest stations"
+    "nearby": "Cheapest prices near you"
   },
   "results": {
-    "title": "Stations",
     "searching": "Searching for stations...",
-    "no_stations": "No stations found nearby. Please check your filters."
+    "no_stations": "No stations found nearby. Please check your filters.",
+    "found_one": "{{count}} station",
+    "found_other": "{{count}} stations",
+    "show_list": "Show list",
+    "show_map": "Show map",
+    "sorted": "Sorted by",
+    "price": "Price",
+    "distance": "Distance",
+    "my_location": "My location",
+    "choose_place": "Enter a place or allow your location to see prices.",
+    "search": "Search a place",
+    "not_found": "The place was not found."
   },
   "station_detail": {
     "overrides": "Special opening hours",
@@ -56,8 +52,6 @@
       "wrongStatusOpen": "Shown as open, but is closed",
       "wrongStatusClosed": "Shown as closed, but is open"
     },
-    "status": "Status",
-    "address": "Address",
     "get_directions": "Get Directions",
     "choose_map": "Choose Map",
     "cancel": "Cancel",
@@ -68,28 +62,42 @@
     "report_success": "Thank you!",
     "report_success_desc": "Your report has been submitted successfully.",
     "report_fail": "Failed to submit report.",
-    "opening_hours": "Opening Hours"
+    "opening_hours": "Opening Hours",
+    "details": "Details",
+    "away": "{{km}} km away",
+    "share": "Share",
+    "add_favorite": "Add to favorites",
+    "remove_favorite": "Remove from favorites",
+    "whole_day": "Open 24 hours",
+    "no_hours": "No opening hours reported"
   },
   "favorites": {
     "title": "My Favorites",
     "subtitle": "All your saved stations are here.",
     "no_favorites": "No favorites yet",
-    "no_favorites_desc": "Tap the heart icon on a station detail page to save it here.",
+    "no_favorites_desc": "Tap the heart on a station to save it here.",
     "explore": "Explore Stations"
   },
   "tabs": {
     "home": "Discover",
     "stations": "Prices",
-    "favorites": "Favorites"
+    "favorites": "Favorites",
+    "settings": "Settings"
   },
   "compare": {
-    "summary": "Average {{average}} €, cheapest {{cheapest}} €. Save up to {{amount}} € on 50 litres.",
+    "summary": "Average {{average}} €, cheapest price {{cheapest}} €",
     "below": "{{cents}} ct below avg.",
-    "above": "{{cents}} ct above avg."
+    "above": "{{cents}} ct above avg.",
+    "savings": "Save up to {{amount}} € on {{liters}} litres",
+    "cost_from": "{{liters}} litres from {{amount}} €",
+    "cheapest": "{{fuel}} from {{price}} €",
+    "costs": "{{liters}} litres cost {{amount}} €",
+    "average": "average"
   },
   "history": {
     "title": "Price range (7 days)",
-    "note": "Recorded when someone searches."
+    "note": "The dot shows the current price. Recorded when someone searches.",
+    "now": "now {{price}} €"
   },
   "target": {
     "label": "Target price",
@@ -99,10 +107,25 @@
     "remove": "Remove",
     "invalid": "Please enter a valid price, e.g. 1.599.",
     "failed": "The target price could not be saved.",
-    "fuels": {
-      "diesel": "Diesel",
-      "e5": "Super E5",
-      "e10": "Super E10"
-    }
+    "set": "Set a target price"
+  },
+  "settings": {
+    "title": "Settings",
+    "design": "Design",
+    "themes": {
+      "karte": "Map",
+      "autobahn": "Autobahn",
+      "nacht": "Night station"
+    },
+    "info": {
+      "karte": "Bright and clear",
+      "autobahn": "Blue like the road sign",
+      "nacht": "Dark, easy on the eyes at night"
+    },
+    "fuel": "My fuel",
+    "liters": "My tank size",
+    "liters_value": "{{count}} litres",
+    "liters_label": "Tank size in litres",
+    "language": "Language"
   }
 }

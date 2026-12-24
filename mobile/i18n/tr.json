@@ -1,49 +1,45 @@
 {
   "common": {
-    "search": "Ara",
     "loading": "Yükleniyor...",
     "error": "Hata",
-    "km": "km",
-    "open": "AÇIK",
-    "closed": "KAPALI",
-    "more": "Daha Fazla",
-    "less": "Daha Az",
+    "open": "Açık",
+    "closed": "Kapalı",
     "back": "Geri",
     "directions": "Tarif",
-    "diesel": "Dizel",
-    "independent": "Bağımsız",
     "no_price": "Fiyat Yok",
     "map_apple": "Apple Haritalar",
     "map_google": "Google Haritalar",
     "permission_denied": "Yetki Reddedildi",
     "permission_denied_desc": "Konumunuza erişmek için izin vermeniz gerekmektedir.",
     "location_error": "Hata",
-    "location_error_desc": "Konumunuz alınamadı. Lütfen tekrar deneyin."
-  },
-  "fuel_types": {
-    "e10": "Super E10",
-    "e5": "Super E5",
-    "superplus": "Super Plus",
-    "lpg": "LPG",
-    "cng": "CNG"
+    "location_error_desc": "Konumunuz alınamadı. Lütfen tekrar deneyin.",
+    "close": "Kapat",
+    "retry": "Tekrar dene",
+    "page_missing": "Böyle bir sayfa yok.",
+    "go_home": "Ana sayfaya git"
   },
   "home": {
     "title": "Günstiger Tanken",
     "subtitle": "En uygun fiyatları keşfedin",
     "location_placeholder": "Posta kodu veya şehir",
-    "fuel_type": "Yakıt Tipi",
     "search_radius": "Arama Mesafesi",
-    "select_language": "Dil Seçin",
     "find_prices": "Fiyatları Bul",
-    "nearby_stations": "Yakındaki İstasyonlar",
-    "view_all": "Tümünü Gör",
-    "current_location": "Geçerli Konumum",
-    "show_closest": "En yakın istasyonları göster"
+    "nearby": "Yakınındaki en ucuz fiyatlar"
   },
   "results": {
-    "title": "İstasyonlar",
     "searching": "İstasyonlar aranıyor...",
-    "no_stations": "Yakınınızda istasyon bulunamadı. Lütfen filtreleri kontrol edin."
+    "no_stations": "Yakınınızda istasyon bulunamadı. Lütfen filtreleri kontrol edin.",
+    "found_one": "{{count}} istasyon",
+    "found_other": "{{count}} istasyon",
+    "show_list": "Listeyi göster",
+    "show_map": "Haritayı göster",
+    "sorted": "Sıralama",
+    "price": "Fiyat",
+    "distance": "Mesafe",
+    "my_location": "Konumum",
+    "choose_place": "Fiyatları görmek için bir yer gir veya konum izni ver.",
+    "search": "Yer ara",
+    "not_found": "Yer bulunamadı."
   },
   "station_detail": {
     "overrides": "İstisnai çalışma saatleri",
@@ -56,8 +52,6 @@
       "wrongStatusOpen": "Açık görünüyor ama kapalı",
       "wrongStatusClosed": "Kapalı görünüyor ama açık"
     },
-    "status": "Durum",
-    "address": "Adres",
     "get_directions": "Yol Tarifi Al",
     "choose_map": "Harita Seçin",
     "cancel": "İptal",
@@ -68,28 +62,42 @@
     "report_success": "Teşekkürler!",
     "report_success_desc": "Bildiriminiz başarıyla iletildi.",
     "report_fail": "Bildirim gönderilemedi.",
-    "opening_hours": "Açılış Saatleri"
+    "opening_hours": "Açılış Saatleri",
+    "details": "Ayrıntılar",
+    "away": "{{km}} km uzakta",
+    "share": "Paylaş",
+    "add_favorite": "Favorilere ekle",
+    "remove_favorite": "Favorilerden çıkar",
+    "whole_day": "24 saat açık",
+    "no_hours": "Çalışma saati bildirilmemiş"
   },
   "favorites": {
     "title": "Favorilerim",
     "subtitle": "Kaydettiğin tüm istasyonlar burada.",
     "no_favorites": "Henüz favorin yok",
-    "no_favorites_desc": "İstasyon detay sayfasındaki kalp ikonuna basarak favorilerini buraya ekleyebilirsin.",
+    "no_favorites_desc": "Bir istasyonu buraya kaydetmek için kalbine dokun.",
     "explore": "İstasyon Keşfet"
   },
   "tabs": {
     "home": "Keşfet",
     "stations": "Fiyatlar",
-    "favorites": "Favori"
+    "favorites": "Favori",
+    "settings": "Ayarlar"
   },
   "compare": {
-    "summary": "Ortalama {{average}} €, en ucuz {{cheapest}} €. 50 litrede {{amount}} € kadar tasarruf.",
+    "summary": "Ortalama {{average}} €, en ucuz fiyat {{cheapest}} €",
     "below": "ort. {{cents}} ct altında",
-    "above": "ort. {{cents}} ct üstünde"
+    "above": "ort. {{cents}} ct üstünde",
+    "savings": "{{liters}} litrede {{amount}} € kadar tasarruf",
+    "cost_from": "{{liters}} litre {{amount}} €’dan başlıyor",
+    "cheapest": "{{fuel}} en ucuz {{price}} €",
+    "costs": "{{liters}} litre {{amount}} € tutar",
+    "average": "ortalama"
   },
   "history": {
     "title": "Fiyat aralığı (7 gün)",
-    "note": "Arama yapıldıkça kaydedilir."
+    "note": "Nokta şimdiki fiyatı gösterir. Biri arama yaptıkça kaydedilir.",
+    "now": "şimdi {{price}} €"
   },
   "target": {
     "label": "Hedef fiyat",
@@ -99,10 +107,25 @@
     "remove": "Kaldır",
     "invalid": "Lütfen geçerli bir fiyat girin, ör. 1,599.",
     "failed": "Hedef fiyat kaydedilemedi.",
-    "fuels": {
-      "diesel": "Diesel",
-      "e5": "Super E5",
-      "e10": "Super E10"
-    }
+    "set": "Hedef fiyat belirle"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "design": "Tasarım",
+    "themes": {
+      "karte": "Harita",
+      "autobahn": "Otoyol",
+      "nacht": "Gece istasyonu"
+    },
+    "info": {
+      "karte": "Aydınlık ve sade",
+      "autobahn": "Otoyol tabelası gibi mavi",
+      "nacht": "Koyu, gece göz yormaz"
+    },
+    "fuel": "Yakıtım",
+    "liters": "Depo miktarım",
+    "liters_value": "{{count}} litre",
+    "liters_label": "Litre olarak depo miktarı",
+    "language": "Dil"
   }
 }

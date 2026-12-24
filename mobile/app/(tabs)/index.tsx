@@ -1,88 +1,56 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, ImageBackground, Alert, ActivityIndicator } from 'react-native';
-import { Search, MapPin, Fuel, ChevronRight, Navigation, Map as MapIcon, Globe } from 'lucide-react-native';
-import { BlurView } from 'expo-blur';
-import { router } from 'expo-router';
-import * as Location from 'expo-location';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { BellRing, LocateFixed, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Attribution from '@/components/Attribution';
-import Config from '@/constants/Config';
-import { Favorites, fetchPrices, reachedPrice } from '@/utils/Favorites';
+import { MapScene, NIGHT_RATIO, NightScene, RoadScene } from '@/components/StartScenes';
+import { Button, Field, IconButton, Price, Segments, Txt } from '@/components/ui';
+import { useSettings, useTheme } from '@/contexts/Settings';
+import { Favorites, fetchPrices, reachedPrice, type Fuel } from '@/utils/Favorites';
+import { formatPrice } from '@/utils/format';
+import { cheapestPrice, FUEL_KEYS, FUELS, fetchStations, locate, RADII, type Position } from '@/utils/stations';
 
-interface Station {
-  id: string;
-  name: string;
-  brand: string;
-  street: string;
-  place: string;
-  lat: number;
-  lng: number;
-  dist: number;
-  price: number | null;
-  isOpen: boolean;
+interface Nearby {
+  position: Position;
+  prices: Record<Fuel, number | null>;
 }
 
-export default function HomeScreen() {
+/** The cheapest prices nearby, but only if the position is already allowed. */
+function useNearby(radius: number): Nearby | null {
+  const [nearby, setNearby] = useState<Nearby | null>(null);
+
+  // Also after coming back from a search, which may have asked for the permission.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      (async () => {
+        const position = await locate(false);
+        const found = position && (await fetchStations(position, radius));
+        if (!active || !found) return;
+        const prices = {
+          diesel: cheapestPrice(found.stations, 'diesel'),
+          e5: cheapestPrice(found.stations, 'e5'),
+          e10: cheapestPrice(found.stations, 'e10'),
+        };
+        setNearby(FUEL_KEYS.some((fuel) => prices[fuel] !== null) ? { position, prices } : null);
+      })().catch(() => {
+        // Only an extra: the search works without it.
+      });
+      return () => {
+        active = false;
+      };
+    }, [radius])
+  );
+
+  return nearby;
+}
+
+/** Favorites whose target price is reached. */
+function useReachedTargets() {
   const { t, i18n } = useTranslation();
-  const [zipCode, setZipCode] = useState('');
-  const [fuelType, setFuelType] = useState('diesel');
-  const [loading, setLoading] = useState(false);
-  const [nearbyStations, setNearbyStations] = useState<Station[]>([]);
-  const [fetchingNearby, setFetchingNearby] = useState(false);
-  const [radius, setRadius] = useState(5);
-
-  const cycleLanguage = () => {
-    const langs = ['de', 'en', 'tr'];
-    const currentIndex = langs.indexOf(i18n.language.split('-')[0]);
-    const nextIndex = (currentIndex + 1) % langs.length;
-    i18n.changeLanguage(langs[nextIndex]);
-  };
-
-  const getFlagStyle = () => {
-    const lang = i18n.language.split('-')[0];
-    switch (lang) {
-      case 'de':
-        return { 
-          bg: 'bg-black/20', 
-          border: 'border-white/10', 
-          emoji: '🇩🇪' 
-        };
-      case 'en':
-        return { 
-          bg: 'bg-black/20', 
-          border: 'border-white/10', 
-          emoji: '🇬🇧' 
-        };
-      case 'tr':
-        return { 
-          bg: 'bg-black/20', 
-          border: 'border-white/10', 
-          emoji: '🇹🇷' 
-        };
-      default:
-        return { 
-          bg: 'bg-black/20', 
-          border: 'border-white/10', 
-          emoji: '🌐' 
-        };
-    }
-  };
-
-  const changeLanguage = (lang: string) => {
-    i18n.changeLanguage(lang);
-  };
-
-  const fuelTypes = [
-    { id: 'diesel', label: t('common.diesel', { defaultValue: 'Diesel' }) },
-    { id: 'e10', label: t('fuel_types.e10', { defaultValue: 'Super E10' }) },
-    { id: 'e5', label: t('fuel_types.e5', { defaultValue: 'Super E5' }) },
-  ];
-
-  useEffect(() => {
-    // Request permission on mount and re-fetch if fuelType changes
-    initLocation();
-  }, [fuelType, radius]);
+  const [lines, setLines] = useState<string[]>([]);
 
   // Checked only when the app opens: TankerKoenig does not allow background polling.
   useEffect(() => {
@@ -90,238 +58,224 @@ export default function HomeScreen() {
       const targeted = (await Favorites.getAll()).filter((f) => f.target);
       if (targeted.length === 0) return;
       const prices = await fetchPrices(targeted.map((f) => f.id));
-      const lines = targeted.flatMap((f) => {
-        const price = reachedPrice(f, prices[f.id]);
-        return price ? [`${f.name}: ${t(`target.fuels.${f.target!.fuel}`)} ${price.toFixed(3)}€`] : [];
-      });
-      if (lines.length > 0) Alert.alert(t('target.reached'), lines.join('\n'));
+      setLines(
+        targeted.flatMap((f) => {
+          const price = reachedPrice(f, prices[f.id]);
+          return price
+            ? [`${f.brand || f.name}: ${FUELS[f.target!.fuel]} ${formatPrice(price, i18n.language)} €`]
+            : [];
+        })
+      );
     };
     checkTargets().catch((error) => console.error('Target check failed:', error));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const initLocation = async () => {
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status === 'granted') {
-        fetchNearbyStations();
-      }
-    } catch (error) {
-      console.error('Init location error:', error);
-    }
-  };
+  return { title: t('target.reached'), lines, close: () => setLines([]) };
+}
 
-  const fetchNearbyStations = async () => {
-    try {
-      setFetchingNearby(true);
-      const location = await Location.getCurrentPositionAsync({});
-      const response = await axios.get(`${Config.API_BASE_URL}/stations`, {
-        params: {
-          lat: location.coords.latitude,
-          lng: location.coords.longitude,
-          type: fuelType,
-          rad: radius
-        }
-      });
-      if (response.data.ok) {
-        setNearbyStations(response.data.stations);
-      }
-    } catch (error) {
-      console.error('Fetch nearby error:', error);
-    } finally {
-      setFetchingNearby(false);
-    }
-  };
+function Scene({ prices }: { prices?: Nearby['prices'] }) {
+  const { t } = useTranslation();
+  const { theme } = useSettings();
+  const insets = useSafeAreaInsets();
+  const top = insets.top + 14;
 
-  const handleSearch = () => {
-    // Navigate to results
-    router.push({
-        pathname: '/(tabs)/two', 
-        params: { zipCode, fuelType, rad: radius.toString() }
-    });
-  };
+  const title = (color: string, sub: string, size: number) => (
+    <>
+      <Txt accessibilityRole="header" size={size} weight={800} color={color} style={{ lineHeight: size * 1.05, letterSpacing: -1 }}>
+        {t('home.title')}
+      </Txt>
+      <Txt size={17} weight={theme === 'autobahn' ? 600 : 400} color={sub} style={{ marginTop: 8 }}>
+        {t('home.subtitle')}
+      </Txt>
+    </>
+  );
 
-  const handleCurrentLocation = async () => {
-    try {
-      setLoading(true);
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      
-       if (status !== 'granted') {
-        Alert.alert(t('common.permission_denied'), t('common.permission_denied_desc'));
-        return;
-      }
-
-      const location = await Location.getCurrentPositionAsync({});
-      
-      router.push({
-        pathname: '/(tabs)/two',
-        params: {
-          lat: location.coords.latitude.toString(),
-          lng: location.coords.longitude.toString(),
-          fuelType,
-          rad: radius.toString()
-        }
-      });
-    } catch (error) {
-      console.error('Location error:', error);
-      Alert.alert(t('common.location_error'), t('common.location_error_desc'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  if (theme === 'autobahn') {
+    return (
+      <>
+        <RoadScene />
+        <View style={[styles.post, { top: top + 40, left: 58 }]} />
+        <View style={[styles.post, { top: top + 40, right: 58 }]} />
+        <View style={{ marginTop: top, marginHorizontal: 20, padding: 6, borderRadius: 18, backgroundColor: '#0b4ea2' }}>
+          <View style={{ paddingHorizontal: 18, paddingVertical: 16, borderWidth: 3, borderColor: '#ffffff', borderRadius: 13 }}>
+            {title('#ffffff', '#ffffff', 37)}
+          </View>
+        </View>
+      </>
+    );
+  }
+  if (theme === 'nacht') {
+    return (
+      <>
+        <NightScene prices={prices} />
+        <View style={{ marginTop: top, marginHorizontal: 24 }}>{title('#ffffff', '#ffffff', 38)}</View>
+      </>
+    );
+  }
   return (
-    <View className="flex-1 bg-gray-950">
-      <ImageBackground 
-        source={{ uri: 'https://images.unsplash.com/photo-1542224566-6e85f2e6772f?q=80&w=1000&auto=format&fit=crop' }}
-        className="flex-1"
-        resizeMode="cover"
-      >
-        <ScrollView className="flex-1 bg-black/40 px-6 pt-20">
-          <View className="flex-row justify-between items-start mb-2">
-            <View>
-              <Text className="text-4xl font-bold text-white leading-tight">{t('home.title')}</Text>
-              <Text className="text-lg text-gray-300">{t('home.subtitle')}</Text>
-            </View>
-            <TouchableOpacity 
-              onPress={cycleLanguage}
-              className={`${getFlagStyle().bg} p-2 rounded-2xl border border-white/10 shadow-lg backdrop-blur-md items-center justify-center w-12 h-12`}
-            >
-              <Text className="text-2xl">{getFlagStyle().emoji}</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View className="h-4" />
-
-          {/* Using style instead of className for BlurView to avoid cssInterop complexity for now */}
-          <BlurView intensity={30} tint="dark" style={{ borderRadius: 24, padding: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
-            <View className="mb-6">
-              <Text className="text-sm font-semibold text-gray-400 mb-2 uppercase">{t('home.location_placeholder')}</Text>
-              <View className="flex-row items-center bg-white/10 rounded-2xl px-4 py-3 border border-white/5">
-                <MapPin size={20} color="#9ca3af" />
-                <TextInput
-                  placeholder={t('home.location_placeholder')}
-                  placeholderTextColor="#6b7280"
-                  className="flex-1 ml-3 text-white text-base"
-                  value={zipCode}
-                  onChangeText={setZipCode}
-                />
-              </View>
-            </View>
-
-            <View className="mb-8">
-              <View className="flex-row justify-between items-end mb-3">
-                <Text className="text-sm font-semibold text-gray-400 uppercase">{t('home.fuel_type')}</Text>
-              </View>
-              <View className="flex-row flex-wrap gap-2">
-                {fuelTypes.map((type) => (
-                  <TouchableOpacity
-                    key={type.id}
-                    onPress={() => setFuelType(type.id)}
-                    style={{ width: '31%' }}
-                    className={`py-3 items-center rounded-2xl border ${
-                      fuelType === type.id 
-                        ? 'bg-blue-600 border-blue-500' 
-                        : 'bg-white/5 border-white/5'
-                    }`}
-                  >
-                    <Text className={`font-medium ${
-                      fuelType === type.id ? 'text-white' : 'text-gray-400'
-                    }`}>
-                      {type.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            <View className="mb-8">
-              <Text className="text-sm font-semibold text-gray-400 mb-3 uppercase">{t('home.search_radius')}</Text>
-              <View className="flex-row gap-2">
-                {[5, 10, 15, 25].map((r) => (
-                  <TouchableOpacity
-                    key={r}
-                    onPress={() => setRadius(r)}
-                    className={`flex-1 py-3 items-center rounded-2xl border ${
-                      radius === r 
-                        ? 'bg-blue-600 border-blue-500' 
-                        : 'bg-white/5 border-white/5'
-                    }`}
-                  >
-                    <Text className={`font-bold ${
-                      radius === r ? 'text-white' : 'text-gray-400'
-                    }`}>
-                      {r} {t('common.km')}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            <TouchableOpacity 
-              onPress={handleSearch}
-              disabled={loading}
-              className={`bg-blue-600 py-4 rounded-2xl flex-row justify-center items-center shadow-lg shadow-blue-500/50 ${loading ? 'opacity-50' : ''}`}
-            >
-              <Search size={22} color="white" />
-              <Text className="text-white font-bold text-lg ml-2">{loading ? t('common.loading') : t('home.find_prices')}</Text>
-            </TouchableOpacity>
-          </BlurView>
-
-          <View className="mt-10 mb-20">
-            <View className="flex-row justify-between items-center mb-4">
-              <View className="flex-row items-center">
-                <Text className="text-xl font-bold text-white">{t('home.nearby_stations')}</Text>
-                <View className="ml-3 bg-blue-500/20 px-2 py-0.5 rounded-md">
-                   <Text className="text-blue-400 text-xs font-bold">{nearbyStations.length}</Text>
-                </View>
-              </View>
-              <TouchableOpacity onPress={handleCurrentLocation}>
-                <Text className="text-blue-400 font-semibold">{t('home.view_all')}</Text>
-              </TouchableOpacity>
-            </View>
-
-            {fetchingNearby ? (
-              <ActivityIndicator color="#3b82f6" style={{ marginTop: 20 }} />
-            ) : nearbyStations.length > 0 ? (
-              nearbyStations.map((station) => (
-                <TouchableOpacity 
-                  key={station.id}
-                  className="flex-row items-center bg-black/50 rounded-2xl p-4 border border-white/10 mb-3"
-                  onPress={() => router.push(`/station/${station.id}`)}
-                >
-                  <View className="bg-blue-500/20 p-3 rounded-xl">
-                    <Navigation size={22} color="#3b82f6" />
-                  </View>
-                  <View className="flex-1 ml-4">
-                    <Text className="text-white font-semibold text-base" numberOfLines={1}>{station.name}</Text>
-                    <Text className="text-gray-300 text-sm">{station.dist.toFixed(1)} km • {station.brand || t('common.independent')}</Text>
-                  </View>
-                  <View className="items-end">
-                    <Text className="text-blue-400 font-bold text-lg">{station.price ? `${station.price.toFixed(3)}€` : '---'}</Text>
-                  </View>
-                  <ChevronRight size={18} color="#9ca3af" className="ml-2" />
-                </TouchableOpacity>
-              ))
-            ) : (
-              <TouchableOpacity 
-                onPress={handleCurrentLocation}
-                className="flex-row items-center bg-black/50 rounded-2xl p-4 border border-white/10 mb-4"
-              >
-                <View className="bg-blue-500/20 p-3 rounded-xl">
-                  <Navigation size={22} color="#3b82f6" />
-                </View>
-                <View className="flex-1 ml-4">
-                  <Text className="text-white font-semibold text-base">{t('home.current_location')}</Text>
-                  <Text className="text-gray-300 text-sm">{t('home.show_closest')}</Text>
-                </View>
-                <ChevronRight size={20} color="#9ca3af" />
-              </TouchableOpacity>
-            )}
-            <View className="mt-6" />
-            <Attribution />
-          </View>
-        </ScrollView>
-      </ImageBackground>
-    </View>
+    <>
+      <MapScene />
+      <View style={[styles.card, { marginTop: top }]}>{title('#1b1a1f', '#57535f', 37)}</View>
+      <View style={styles.dot} />
+    </>
   );
 }
+
+export default function HomeScreen() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { theme: themeName, fuel, update } = useSettings();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // At night the title stands above the drawing.
+  const sceneHeight = Math.max(260, height * 0.38, themeName === 'nacht' ? insets.top + 78 + width / NIGHT_RATIO : 0);
+  const [place, setPlace] = useState('');
+  const [radius, setRadius] = useState(5);
+  const [locating, setLocating] = useState(false);
+  const nearby = useNearby(radius);
+  const reached = useReachedTargets();
+
+  const open = (params: { location: string } | { lat: string; lng: string }) =>
+    router.push({ pathname: '/two', params: { location: '', lat: '', lng: '', ...params, rad: String(radius) } });
+  const openAt = ({ lat, lng }: Position) => open({ lat: String(lat), lng: String(lng) });
+
+  const handleLocate = async () => {
+    setLocating(true);
+    try {
+      const position = await locate(true);
+      if (position) openAt(position);
+      else Alert.alert(t('common.permission_denied'), t('common.permission_denied_desc'));
+    } catch {
+      Alert.alert(t('common.location_error'), t('common.location_error_desc'));
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  // Without a place, "find prices" searches around the current position.
+  const handleSearch = () => (place.trim() ? open({ location: place.trim() }) : handleLocate());
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: theme.panel }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} bounces={false} keyboardShouldPersistTaps="handled">
+        <View style={{ flexGrow: 1, minHeight: sceneHeight, overflow: 'hidden', backgroundColor: theme.land }}>
+          <Scene prices={nearby?.prices} />
+          <View style={{ height: 20 }} />
+        </View>
+
+        <View
+          style={{
+            marginTop: -20,
+            paddingHorizontal: 20,
+            paddingTop: 20,
+            gap: 12,
+            borderTopLeftRadius: theme.rcard,
+            borderTopRightRadius: theme.rcard,
+            backgroundColor: theme.panel,
+          }}
+        >
+          {reached.lines.length > 0 && (
+            <View accessibilityLiveRegion="polite" style={[styles.reached, { borderRadius: theme.r, backgroundColor: theme.sel }]}>
+              <BellRing size={20} color={theme.selInk} />
+              <View style={{ flex: 1 }}>
+                <Txt weight={700} color={theme.selInk}>{reached.title}</Txt>
+                {reached.lines.map((line) => (
+                  <Txt key={line} size={15} color={theme.selInk}>{line}</Txt>
+                ))}
+              </View>
+              <IconButton label={t('common.close')} onPress={reached.close} style={{ width: 44, height: 44, backgroundColor: 'transparent' }}>
+                <X size={22} color={theme.selInk} />
+              </IconButton>
+            </View>
+          )}
+
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Field
+              accessibilityLabel={t('home.location_placeholder')}
+              placeholder={t('home.location_placeholder')}
+              value={place}
+              onChangeText={setPlace}
+              onSubmitEditing={handleSearch}
+              returnKeyType="search"
+              autoCorrect={false}
+              maxLength={200}
+              style={{ flex: 1 }}
+            />
+            <IconButton
+              label={t('results.my_location')}
+              disabled={locating}
+              onPress={handleLocate}
+              style={{ width: 54, height: 54, backgroundColor: theme.soft, opacity: locating ? 0.5 : 1 }}
+            >
+              <LocateFixed size={24} color={theme.ink} />
+            </IconButton>
+          </View>
+          <Segments
+            options={FUEL_KEYS.map((key) => ({ value: key, label: FUELS[key] }))}
+            value={fuel}
+            onChange={(next) => update({ fuel: next })}
+          />
+          <View>
+            <Txt size={15} weight={600} color={theme.sub} style={{ marginBottom: 6 }}>{t('home.search_radius')}</Txt>
+            <Segments options={RADII.map((km) => ({ value: km, label: `${km} km` }))} value={radius} onChange={setRadius} />
+          </View>
+          <Button title={t(locating ? 'common.loading' : 'home.find_prices')} disabled={locating} onPress={handleSearch} />
+
+          {nearby && (
+            <View>
+              <Txt size={15} weight={700} style={{ marginBottom: 6 }}>{t('home.nearby')}</Txt>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {FUEL_KEYS.map((key) => (
+                  <Pressable
+                    key={key}
+                    accessibilityRole="button"
+                    onPress={() => {
+                      update({ fuel: key });
+                      openAt(nearby.position);
+                    }}
+                    style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: theme.r, backgroundColor: theme.soft }}
+                  >
+                    <Txt size={14} weight={600}>{FUELS[key]}</Txt>
+                    <Price value={nearby.prices[key]} size={23} />
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
+          <Attribution margin={0} />
+          <View />
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  post: { position: 'absolute', bottom: 0, width: 12, backgroundColor: '#b4bec8' },
+  card: {
+    marginHorizontal: 20,
+    paddingHorizontal: 22,
+    paddingVertical: 18,
+    borderRadius: 20,
+    backgroundColor: '#ffffff',
+    shadowColor: '#1b1a1f',
+    shadowOpacity: 0.18,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
+  },
+  dot: {
+    position: 'absolute',
+    left: '50%',
+    bottom: 62,
+    width: 24,
+    height: 24,
+    marginLeft: -12,
+    borderWidth: 4,
+    borderColor: '#ffffff',
+    borderRadius: 12,
+    backgroundColor: '#1c62d6',
+  },
+  reached: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 16, paddingRight: 6 },
+});

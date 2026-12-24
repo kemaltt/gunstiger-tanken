@@ -1,49 +1,45 @@
 {
   "common": {
-    "search": "Suchen",
     "loading": "Lädt...",
     "error": "Fehler",
-    "km": "km",
-    "open": "GEÖFFNET",
-    "closed": "GESCHLOSSEN",
-    "more": "Mehr",
-    "less": "Weniger",
+    "open": "Geöffnet",
+    "closed": "Geschlossen",
     "back": "Zurück",
     "directions": "Route",
-    "diesel": "Diesel",
-    "independent": "Unabhängig",
     "no_price": "Kein Preis",
     "map_apple": "Apple Karten",
     "map_google": "Google Maps",
     "permission_denied": "Zugriff verweigert",
     "permission_denied_desc": "Bitte erlauben Sie den Zugriff auf den Standort.",
     "location_error": "Fehler",
-    "location_error_desc": "Standort konnte nicht ermittelt werden."
-  },
-  "fuel_types": {
-    "e10": "Super E10",
-    "e5": "Super E5",
-    "superplus": "Super Plus",
-    "lpg": "LPG",
-    "cng": "CNG"
+    "location_error_desc": "Standort konnte nicht ermittelt werden.",
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "page_missing": "Diese Seite gibt es nicht.",
+    "go_home": "Zur Startseite"
   },
   "home": {
     "title": "Günstiger Tanken",
     "subtitle": "Entdecke die besten Preise",
     "location_placeholder": "PLZ oder Stadt",
-    "fuel_type": "Kraftstoffart",
     "search_radius": "Suchradius",
-    "select_language": "Sprache wählen",
     "find_prices": "Preise finden",
-    "nearby_stations": "Stationen in der Nähe",
-    "view_all": "Alle ansehen",
-    "current_location": "Mein Standort",
-    "show_closest": "Nächste Stationen anzeigen"
+    "nearby": "Günstigste Preise in Deiner Nähe"
   },
   "results": {
-    "title": "Stationen",
     "searching": "Stationen werden gesucht...",
-    "no_stations": "Keine Stationen in der Nähe gefunden. Bitte Filter prüfen."
+    "no_stations": "Keine Stationen in der Nähe gefunden. Bitte Filter prüfen.",
+    "found_one": "{{count}} Station",
+    "found_other": "{{count}} Stationen",
+    "show_list": "Liste anzeigen",
+    "show_map": "Karte anzeigen",
+    "sorted": "Sortiert nach",
+    "price": "Preis",
+    "distance": "Entfernung",
+    "my_location": "Mein Standort",
+    "choose_place": "Gib einen Ort ein oder erlaube den Standort, um Preise zu sehen.",
+    "search": "Ort suchen",
+    "not_found": "Der Ort wurde nicht gefunden."
   },
   "station_detail": {
     "overrides": "Abweichende Öffnungszeiten",
@@ -56,8 +52,6 @@
       "wrongStatusOpen": "Als geöffnet angezeigt, ist aber geschlossen",
       "wrongStatusClosed": "Als geschlossen angezeigt, ist aber geöffnet"
     },
-    "status": "Status",
-    "address": "Adresse",
     "get_directions": "Route starten",
     "choose_map": "Karte wählen",
     "cancel": "Abbrechen",
@@ -68,28 +62,42 @@
     "report_success": "Danke!",
     "report_success_desc": "Deine Meldung wurde erfolgreich gesendet.",
     "report_fail": "Meldung konnte nicht gesendet werden.",
-    "opening_hours": "Öffnungszeiten"
+    "opening_hours": "Öffnungszeiten",
+    "details": "Details",
+    "away": "{{km}} km entfernt",
+    "share": "Teilen",
+    "add_favorite": "Zu Favoriten hinzufügen",
+    "remove_favorite": "Aus Favoriten entfernen",
+    "whole_day": "24 Stunden geöffnet",
+    "no_hours": "Keine Öffnungszeiten gemeldet"
   },
   "favorites": {
     "title": "Meine Favoriten",
     "subtitle": "Alle deine gespeicherten Stationen.",
     "no_favorites": "Noch keine Favoriten",
-    "no_favorites_desc": "Klicke auf das Herz-Icon bei einer Station, um sie hier zu speichern.",
+    "no_favorites_desc": "Tippe bei einer Station auf das Herz, um sie hier zu speichern.",
     "explore": "Stationen entdecken"
   },
   "tabs": {
     "home": "Entdecken",
     "stations": "Preise",
-    "favorites": "Favoriten"
+    "favorites": "Favoriten",
+    "settings": "Einstellungen"
   },
   "compare": {
-    "summary": "Durchschnitt {{average}} €, günstigster Preis {{cheapest}} €. Bis zu {{amount}} € sparen bei 50 Litern.",
+    "summary": "Durchschnitt {{average}} €, günstigster Preis {{cheapest}} €",
     "below": "{{cents}} ct unter Ø",
-    "above": "{{cents}} ct über Ø"
+    "above": "{{cents}} ct über Ø",
+    "savings": "Bis zu {{amount}} € sparen bei {{liters}} Litern",
+    "cost_from": "{{liters}} Liter ab {{amount}} €",
+    "cheapest": "{{fuel}} ab {{price}} €",
+    "costs": "{{liters}} Liter kosten {{amount}} €",
+    "average": "Ø Durchschnitt"
   },
   "history": {
     "title": "Preisspanne (7 Tage)",
-    "note": "Erfasst, wenn jemand sucht."
+    "note": "Der Punkt zeigt den aktuellen Preis. Erfasst, wenn jemand sucht.",
+    "now": "jetzt {{price}} €"
   },
   "target": {
     "label": "Zielpreis",
@@ -99,10 +107,25 @@
     "remove": "Entfernen",
     "invalid": "Bitte geben Sie einen gültigen Preis ein, z. B. 1,599.",
     "failed": "Der Zielpreis konnte nicht gespeichert werden.",
-    "fuels": {
-      "diesel": "Diesel",
-      "e5": "Super E5",
-      "e10": "Super E10"
-    }
+    "set": "Zielpreis festlegen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "design": "Design",
+    "themes": {
+      "karte": "Karte",
+      "autobahn": "Autobahn",
+      "nacht": "Nachttankstelle"
+    },
+    "info": {
+      "karte": "Hell und klar",
+      "autobahn": "Blau wie das Schild",
+      "nacht": "Dunkel, angenehm bei Nacht"
+    },
+    "fuel": "Mein Kraftstoff",
+    "liters": "Meine Tankmenge",
+    "liters_value": "{{count}} Liter",
+    "liters_label": "Tankmenge in Litern",
+    "language": "Sprache"
   }
 }

@@ -1,18 +1,10 @@
-// Production URL
+import Constants from "expo-constants";
+
 const PROD_URL = "https://tanken.kemaldev.com/api";
 
-// Local Development Settings
-// WARN: Update API_IP if your computer's IP changes
-const API_IP = "192.168.178.185";
-const API_PORT = "4000";
-const DEV_URL = `http://${API_IP}:${API_PORT}/api`;
-
-// Automatically switch based on environment
-// __DEV__ is a global variable in React Native: true in dev, false in prod builds
-const API_BASE_URL = __DEV__ ? DEV_URL : PROD_URL;
+// In development the website runs on the same computer as Metro ("npm run dev", port 4000).
+const devHost = Constants.expoConfig?.hostUri?.split(":")[0] ?? "localhost";
 
 export default {
-  API_BASE_URL,
-  API_IP,
-  API_PORT,
+  API_BASE_URL: __DEV__ ? `http://${devHost}:4000/api` : PROD_URL,
 };
