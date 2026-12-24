@@ -167,7 +167,7 @@ Sunucuda zaten nginx gibi bir proxy varsa `--profile proxy` yazmayın ve isteği
 Uygulama `/var/www/tanken` klasöründe, `tanken` systemd servisi olarak `127.0.0.1:3007` adresinde çalışır; ayarları `/etc/tanken/web.env` dosyasındadır. nginx ve Cloudflare önünde durur. Güncellemek için sunucuda:
 
 ```bash
-sudo -u tanken -H bash -c 'cd /var/www/tanken && git pull --ff-only && npm ci && npx prisma generate && npm run build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/' && systemctl restart tanken
+sudo -u tanken -H bash -c 'cd /var/www/tanken && git pull --ff-only && npm ci && DATABASE_URL=postgresql://localhost/unused npx prisma generate && npm run build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/' && systemctl restart tanken
 ```
 
 ## 🚀 Kullanım
