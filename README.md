@@ -162,6 +162,14 @@ docker compose --profile proxy up -d --build
 
 Sunucuda zaten nginx gibi bir proxy varsa `--profile proxy` yazmayın ve isteği `127.0.0.1:4000` adresine yönlendirin. Proxy `X-Forwarded-For` başlığını istemcinin IP adresiyle **değiştirmelidir** (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`), aksi halde deneme sınırları aşılabilir.
 
+### Docker'sız (tanken.kemaldev.com böyle çalışıyor)
+
+Uygulama `/var/www/tanken` klasöründe, `tanken` systemd servisi olarak `127.0.0.1:3007` adresinde çalışır; ayarları `/etc/tanken/web.env` dosyasındadır. nginx ve Cloudflare önünde durur. Güncellemek için sunucuda:
+
+```bash
+sudo -u tanken -H bash -c 'cd /var/www/tanken && git pull --ff-only && npm ci && npx prisma generate && npm run build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/' && systemctl restart tanken
+```
+
 ## 🚀 Kullanım
 
 ### Benzin İstasyonu Arama
