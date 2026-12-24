@@ -103,3 +103,10 @@ model Favorite {
   @@unique([userId, stationId])
 }
 
+model RateLimit {
+  key       String @id // SHA-256 of the limited action and its subject
+  count     Int
+  expiresAt BigInt // Unix time in milliseconds
+
+  @@index([expiresAt])
+}

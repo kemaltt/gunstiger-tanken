@@ -28,7 +28,7 @@ interface Station {
   brand: string;
   lat: number;
   lng: number;
-  price: number;
+  price: number | null;
   street: string;
   place: string;
 }
@@ -52,7 +52,7 @@ export default function Map({ stations, center = [51.1657, 10.4515], zoom = 6 }:
             <div className="p-1">
               <h3 className="font-bold">{station.brand} - {station.name}</h3>
               <p className="text-sm">{station.street}, {station.place}</p>
-              <p className="mt-2 font-bold text-primary text-lg">{station.price.toFixed(2)} €</p>
+              <p className="mt-2 font-bold text-primary text-lg">{station.price ? `${station.price.toFixed(3)} €` : "–"}</p>
             </div>
           </Popup>
         </Marker>

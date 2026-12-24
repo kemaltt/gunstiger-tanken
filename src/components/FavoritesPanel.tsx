@@ -5,7 +5,9 @@ import { useFavorites } from "@/contexts/FavoritesContext";
 import { useSession } from "next-auth/react";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useState, useEffect } from "react";
-import { getFavorites, toggleFavorite } from "@/actions/favorites";
+import { getFavoritePrices, getFavorites, toggleFavorite } from "@/actions/favorites";
+import { FUELS, type Fuel as FuelType } from "@/lib/search";
+import type { StationPrices } from "@/lib/tankerkoenig";
 import { Link, useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -16,8 +18,13 @@ export function FavoritesPanel() {
   const { openSidebar } = useSidebar();
   const router = useRouter();
   const t = useTranslations('FavoritesPanel');
+  const tInfo = useTranslations('StationInfo');
+
+  const getStatus = (fav: any): StationPrices["status"] =>
+    prices[fav.stationId]?.status ?? (fav.station.isOpen ? "open" : "closed");
   
   const [favorites, setFavorites] = useState<any[]>([]);
+  const [prices, setPrices] = useState<Record<string, StationPrices>>({});
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -32,6 +39,9 @@ export function FavoritesPanel() {
     const data = await getFavorites();
     setFavorites(data);
     setLoading(false);
+    if (data.length > 0) {
+      setPrices(await getFavoritePrices().catch(() => ({})));
+    }
   };
 
   const handleRemoveFavorite = async (stationId: string, e: React.MouseEvent) => {
@@ -172,10 +182,23 @@ export function FavoritesPanel() {
                           </span>
                         </div>
 
-                        <div className={`mt-2 flex items-center gap-2 text-xs font-medium ${fav.station.isOpen ? "text-green-600" : "text-red-600"}`}>
-                          <div className={`h-2 w-2 rounded-full ${fav.station.isOpen ? "bg-green-500" : "bg-red-500"}`} />
-                          {fav.station.isOpen ? t('open') : t('closed')}
+                        <div className={`mt-2 flex items-center gap-2 text-xs font-medium ${getStatus(fav) === "open" ? "text-green-600" : "text-red-600"}`}>
+                          <div className={`h-2 w-2 rounded-full ${getStatus(fav) === "open" ? "bg-green-500" : "bg-red-500"}`} />
+                          {getStatus(fav) === "no prices" ? tInfo('noPrice') : getStatus(fav) === "open" ? t('open') : t('closed')}
                         </div>
+                        {getStatus(fav) === "open" && prices[fav.stationId] && (
+                          <dl className="mt-1 grid grid-cols-3 gap-1 text-center text-xs">
+                            {(Object.keys(FUELS) as FuelType[]).map((fuel) => {
+                              const price = prices[fav.stationId][fuel];
+                              return (
+                                <div key={fuel} className="rounded bg-gray-50 p-1">
+                                  <dt className="text-gray-500">{FUELS[fuel]}</dt>
+                                  <dd className="font-bold text-[#003050]">{price ? price.toFixed(3) : "–"}</dd>
+                                </div>
+                              );
+                            })}
+                          </dl>
+                        )}
                       </Link>
                     ))}
                   </div>

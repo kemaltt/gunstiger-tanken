@@ -1,41 +1,27 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { hashToken } from "@/lib/tokens";
 
 export async function newVerification(token: string) {
+  if (typeof token !== "string" || !token) {
+    return { success: false, error: "invalidToken" } as const;
+  }
+
   const existingToken = await prisma.verificationToken.findUnique({
-    where: { token },
+    where: { token: hashToken(token) },
   });
-
-  if (!existingToken) {
-    return { success: false, error: "Token does not exist!" };
+  if (!existingToken || existingToken.expires < new Date()) {
+    return { success: false, error: "invalidToken" } as const;
   }
 
-  const hasExpired = new Date(existingToken.expires) < new Date();
+  await prisma.$transaction([
+    prisma.user.updateMany({
+      where: { email: existingToken.email },
+      data: { emailVerified: new Date() },
+    }),
+    prisma.verificationToken.deleteMany({ where: { id: existingToken.id } }),
+  ]);
 
-  if (hasExpired) {
-    return { success: false, error: "Token has expired!" };
-  }
-
-  const existingUser = await prisma.user.findUnique({
-    where: { email: existingToken.email },
-  });
-
-  if (!existingUser) {
-    return { success: false, error: "Email does not exist!" };
-  }
-
-  await prisma.user.update({
-    where: { id: existingUser.id },
-    data: { 
-      emailVerified: new Date(),
-      email: existingToken.email // Update email in case it was changed (not applicable here but good practice)
-    },
-  });
-
-  await prisma.verificationToken.delete({
-    where: { id: existingToken.id },
-  });
-
-  return { success: true, message: "Email verified!" };
+  return { success: true } as const;
 }

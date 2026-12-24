@@ -5,23 +5,22 @@ import { useSession } from "next-auth/react";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useState, useEffect } from "react";
 import { toggleFavorite, isFavorite } from "@/actions/favorites";
-import type { TankerKoenigStation } from "@/lib/tankerkoenig";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
 interface FavoriteButtonProps {
   stationId: string;
-  station?: TankerKoenigStation;
   size?: "sm" | "md";
   className?: string;
 }
 
-export function FavoriteButton({ stationId, station, size = "md", className = "" }: FavoriteButtonProps) {
+export function FavoriteButton({ stationId, size = "md", className = "" }: FavoriteButtonProps) {
   const { data: session } = useSession();
   const { openSidebar } = useSidebar();
   const [favorite, setFavorite] = useState(false);
   const [loading, setLoading] = useState(false);
   const t = useTranslations('StationDetail');
+  const tErrors = useTranslations('Errors');
 
   useEffect(() => {
     if (session) {
@@ -40,7 +39,7 @@ export function FavoriteButton({ stationId, station, size = "md", className = ""
     }
 
     setLoading(true);
-    const result = await toggleFavorite(stationId, station);
+    const result = await toggleFavorite(stationId);
     
     if (result.success) {
       setFavorite(result.isFavorite ?? false);
@@ -49,6 +48,8 @@ export function FavoriteButton({ stationId, station, size = "md", className = ""
       } else {
         toast.success(t('removed'));
       }
+    } else {
+      toast.error(tErrors('favoriteFailed'));
     }
     setLoading(false);
   };

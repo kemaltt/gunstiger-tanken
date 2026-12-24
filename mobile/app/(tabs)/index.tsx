@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
+import Attribution from '@/components/Attribution';
 import Config from '@/constants/Config';
 
 interface Station {
@@ -17,7 +18,7 @@ interface Station {
   lat: number;
   lng: number;
   dist: number;
-  price: number;
+  price: number | null;
   isOpen: boolean;
 }
 
@@ -28,7 +29,6 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [nearbyStations, setNearbyStations] = useState<Station[]>([]);
   const [fetchingNearby, setFetchingNearby] = useState(false);
-  const [showAllTypes, setShowAllTypes] = useState(false);
   const [radius, setRadius] = useState(5);
 
   const cycleLanguage = () => {
@@ -76,20 +76,7 @@ export default function HomeScreen() {
     { id: 'diesel', label: t('common.diesel', { defaultValue: 'Diesel' }) },
     { id: 'e10', label: t('fuel_types.e10', { defaultValue: 'Super E10' }) },
     { id: 'e5', label: t('fuel_types.e5', { defaultValue: 'Super E5' }) },
-    { id: 'superplus', label: t('fuel_types.superplus', { defaultValue: 'SuperPlus' }) },
-    { id: 'premium_diesel', label: 'Premium Diesel' },
-    { id: 'hvo_diesel', label: 'HVO Diesel' },
-    { id: 'gtl_diesel', label: 'GTL-Diesel' },
-    { id: 'lkw_diesel', label: 'LKW-Diesel' },
-    { id: 'lpg', label: t('fuel_types.lpg', { defaultValue: 'LPG' }) },
-    { id: 'cng', label: t('fuel_types.cng', { defaultValue: 'CNG' }) },
-    { id: 'lng', label: 'LNG' },
-    { id: 'bioethanol', label: 'Bioethanol' },
-    { id: 'adblue_lkw', label: 'AdBlue LKW' },
-    { id: 'adblue_pkw', label: 'AdBlue PKW' },
   ];
-
-  const visibleFuelTypes = showAllTypes ? fuelTypes : fuelTypes.slice(0, 3);
 
   useEffect(() => {
     // Request permission on mount and re-fetch if fuelType changes
@@ -208,14 +195,9 @@ export default function HomeScreen() {
             <View className="mb-8">
               <View className="flex-row justify-between items-end mb-3">
                 <Text className="text-sm font-semibold text-gray-400 uppercase">{t('home.fuel_type')}</Text>
-                <TouchableOpacity onPress={() => setShowAllTypes(!showAllTypes)}>
-                  <Text className="text-blue-400 text-xs font-bold uppercase">
-                    {showAllTypes ? t('common.less') : t('common.more')}
-                  </Text>
-                </TouchableOpacity>
               </View>
               <View className="flex-row flex-wrap gap-2">
-                {visibleFuelTypes.map((type) => (
+                {fuelTypes.map((type) => (
                   <TouchableOpacity
                     key={type.id}
                     onPress={() => setFuelType(type.id)}
@@ -299,7 +281,7 @@ export default function HomeScreen() {
                     <Text className="text-gray-300 text-sm">{station.dist.toFixed(1)} km • {station.brand || t('common.independent')}</Text>
                   </View>
                   <View className="items-end">
-                    <Text className="text-blue-400 font-bold text-lg">{station.price.toFixed(2)}€</Text>
+                    <Text className="text-blue-400 font-bold text-lg">{station.price ? `${station.price.toFixed(3)}€` : '---'}</Text>
                   </View>
                   <ChevronRight size={18} color="#9ca3af" className="ml-2" />
                 </TouchableOpacity>
@@ -319,6 +301,8 @@ export default function HomeScreen() {
                 <ChevronRight size={20} color="#9ca3af" />
               </TouchableOpacity>
             )}
+            <View className="mt-6" />
+            <Attribution />
           </View>
         </ScrollView>
       </ImageBackground>

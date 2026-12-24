@@ -6,6 +6,7 @@ import { BlurView } from 'expo-blur';
 import MapView, { Marker } from 'react-native-maps';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
+import Attribution from '@/components/Attribution';
 import Config from '@/constants/Config';
 import { Favorites } from '@/utils/Favorites';
 
@@ -17,14 +18,24 @@ interface StationDetail {
   houseNumber: string;
   postCode: number;
   place: string;
-  openingTimes: any[];
+  openingTimes: { text: string; start: string; end: string }[];
+  overrides: string[];
+  wholeDay: boolean;
   isOpen: boolean;
-  diesel: number;
-  e5: number;
-  e10: number;
+  diesel: number | null;
+  e5: number | null;
+  e10: number | null;
   lat: number;
   lng: number;
 }
+
+const REPORT_TYPES = [
+  'wrongPriceDiesel',
+  'wrongPriceE5',
+  'wrongPriceE10',
+  'wrongStatusOpen',
+  'wrongStatusClosed',
+] as const;
 
 export default function StationDetailScreen() {
   const { t } = useTranslation();
@@ -34,6 +45,7 @@ export default function StationDetailScreen() {
   const [isFavorite, setIsFavorite] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [reportType, setReportType] = useState('wrongPriceDiesel');
+  const [correctPrice, setCorrectPrice] = useState('');
   const [submittingReport, setSubmittingReport] = useState(false);
 
   useEffect(() => {
@@ -78,22 +90,30 @@ export default function StationDetailScreen() {
       isOpen: station.isOpen,
       lat: station.lat,
       lng: station.lng,
-      price: station.diesel,
+      price: station.diesel ?? undefined,
     });
     setIsFavorite(isAdded);
   };
 
   const handleReportIssue = async () => {
     if (!station) return;
+    const isPriceReport = reportType.startsWith('wrongPrice');
+    const correction = correctPrice.trim().replace(',', '.');
+    if (isPriceReport && !/^\d\.\d{1,3}$/.test(correction)) {
+        Alert.alert(t('common.error'), t('station_detail.report_invalid_price'));
+        return;
+    }
     setSubmittingReport(true);
     try {
         const response = await axios.post(`${Config.API_BASE_URL}/complaint`, {
             id: station.id,
-            type: reportType
+            type: reportType,
+            correction: isPriceReport ? correction : undefined
         });
         if (response.data.ok) {
             Alert.alert(t('station_detail.report_success'), t('station_detail.report_success_desc'));
             setReportModalVisible(false);
+            setCorrectPrice('');
         } else {
              Alert.alert(t('common.error'), t('station_detail.report_fail'));
         }
@@ -224,7 +244,6 @@ export default function StationDetailScreen() {
             </View>
             <View className="flex-row gap-4">
               <PriceCard label={t('fuel_types.e10', { defaultValue: 'Super E10' })} price={station.e10} highlight />
-              <PriceCard label={t('fuel_types.superplus', { defaultValue: 'Super Plus' })} price={0} disabled />
             </View>
           </BlurView>
 
@@ -238,7 +257,7 @@ export default function StationDetailScreen() {
             <InfoRow 
               icon={<Clock size={22} color="#3b82f6" />} 
               label={t('station_detail.status')} 
-              value={station.isOpen ? `${t('common.open')} • 24h` : t('common.closed')} 
+              value={`${station.isOpen ? t('common.open') : t('common.closed')}${station.wholeDay ? ' • 24h' : ''}`} 
             />
             <InfoRow 
               icon={<Fuel size={22} color="#3b82f6" />} 
@@ -301,6 +320,16 @@ export default function StationDetailScreen() {
              </View>
           )}
 
+          {station.overrides?.length > 0 && (
+             <View className="mb-10 bg-yellow-500/10 p-5 rounded-3xl border border-yellow-500/20">
+                <Text className="text-yellow-500 text-sm font-bold uppercase mb-4 tracking-widest">{t('station_detail.overrides')}</Text>
+                {station.overrides.map((override) => (
+                    <Text key={override} className="text-white mb-1">{override}</Text>
+                ))}
+             </View>
+          )}
+
+          <Attribution />
         </View>
 
       <Modal
@@ -320,12 +349,22 @@ export default function StationDetailScreen() {
                 
                 <Text className="text-gray-400 mb-4">{t('station_detail.report_desc')}</Text>
 
-                <TouchableOpacity onPress={() => setReportType('wrongPriceDiesel')} className={`p-4 rounded-xl border mb-2 ${reportType === 'wrongPriceDiesel' ? 'bg-blue-600/20 border-blue-500' : 'bg-white/5 border-white/5'}`}>
-                    <Text className="text-white">Wrong Diesel Price</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setReportType('wrongStatusClosed')} className={`p-4 rounded-xl border mb-6 ${reportType === 'wrongStatusClosed' ? 'bg-blue-600/20 border-blue-500' : 'bg-white/5 border-white/5'}`}>
-                    <Text className="text-white">Station is Closed</Text>
-                </TouchableOpacity>
+                {REPORT_TYPES.map((type) => (
+                    <TouchableOpacity key={type} onPress={() => setReportType(type)} className={`p-4 rounded-xl border mb-2 ${reportType === type ? 'bg-blue-600/20 border-blue-500' : 'bg-white/5 border-white/5'}`}>
+                        <Text className="text-white">{t(`station_detail.report_types.${type}`)}</Text>
+                    </TouchableOpacity>
+                ))}
+                {reportType.startsWith('wrongPrice') && (
+                    <TextInput
+                        value={correctPrice}
+                        onChangeText={setCorrectPrice}
+                        placeholder={t('station_detail.report_correct_price')}
+                        placeholderTextColor="#6b7280"
+                        keyboardType="decimal-pad"
+                        className="p-4 rounded-xl border border-white/10 bg-white/5 text-white mt-2"
+                    />
+                )}
+                <View className="mb-4" />
 
                 <TouchableOpacity 
                     onPress={handleReportIssue}
@@ -342,12 +381,12 @@ export default function StationDetailScreen() {
   );
 }
 
-function PriceCard({ label, price, highlight = false, disabled = false }: { label: string, price: number, highlight?: boolean, disabled?: boolean }) {
+function PriceCard({ label, price, highlight = false, disabled = false }: { label: string, price: number | null, highlight?: boolean, disabled?: boolean }) {
   return (
     <View className={`flex-1 p-4 rounded-2xl border ${highlight ? 'bg-blue-600 border-blue-400' : 'bg-white/5 border-white/5'} ${disabled ? 'opacity-40' : ''}`}>
       <Text className={`text-[10px] font-bold uppercase mb-1 ${highlight ? 'text-blue-100' : 'text-gray-500'}`}>{label}</Text>
       <Text className={`text-xl font-bold ${highlight ? 'text-white' : 'text-blue-400'}`}>
-        {price > 0 ? `${price.toFixed(3)}€` : '---'}
+        {price ? `${price.toFixed(3)}€` : '---'}
       </Text>
     </View>
   );

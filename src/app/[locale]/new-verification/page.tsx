@@ -29,7 +29,7 @@ function VerificationForm() {
             router.push("/?login=true");
           }, 2000);
         } else {
-          setError(data.error || t('error'));
+          setError(t('invalidToken'));
         }
       })
       .catch(() => {

@@ -4,12 +4,14 @@ import { useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { newPassword } from "@/actions/new-password";
 import { useTranslations } from "next-intl";
+import { MIN_PASSWORD_LENGTH } from "@/lib/validation";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const router = useRouter();
   const t = useTranslations('ResetPassword');
+  const tErrors = useTranslations('Errors');
 
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -33,7 +35,7 @@ function ResetPasswordForm() {
         router.push("/?login=true");
       }, 2000);
     } else {
-      setError(result.error || t('error'));
+      setError(tErrors(result.error));
     }
   };
 
@@ -61,6 +63,8 @@ function ResetPasswordForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            minLength={MIN_PASSWORD_LENGTH}
+            autoComplete="new-password"
             className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-[#0078BE] focus:outline-none focus:ring-1 focus:ring-[#0078BE]"
           />
         </div>

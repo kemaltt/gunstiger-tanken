@@ -1,45 +1,49 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { headers } from "next/headers";
 import bcrypt from "bcryptjs";
+import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { hashToken } from "@/lib/tokens";
+import { isValidPassword } from "@/lib/validation";
 
 export async function newPassword(password: string, token: string | null) {
-  if (!token) {
-    return { success: false, error: "Missing token!" };
+  if (typeof token !== "string" || !token) {
+    return { success: false, error: "invalidToken" } as const;
+  }
+  if (!isValidPassword(password)) {
+    return { success: false, error: "weakPassword" } as const;
+  }
+
+  const ip = getClientIp(await headers());
+  if (!(await checkRateLimit(`new-password:${ip}`, { max: 10, windowSeconds: 15 * 60 }))) {
+    return { success: false, error: "tooManyRequests" } as const;
   }
 
   const existingToken = await prisma.passwordResetToken.findUnique({
-    where: { token },
+    where: { token: hashToken(token) },
   });
-
-  if (!existingToken) {
-    return { success: false, error: "Invalid token!" };
-  }
-
-  const hasExpired = new Date(existingToken.expires) < new Date();
-
-  if (hasExpired) {
-    return { success: false, error: "Token has expired!" };
-  }
-
-  const existingUser = await prisma.user.findUnique({
-    where: { email: existingToken.email },
-  });
-
-  if (!existingUser) {
-    return { success: false, error: "Email does not exist!" };
+  if (!existingToken || existingToken.expires < new Date()) {
+    return { success: false, error: "invalidToken" } as const;
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  await prisma.user.update({
-    where: { id: existingUser.id },
-    data: { password: hashedPassword },
+  const updated = await prisma.$transaction(async (tx) => {
+    // Deleting first makes the token single-use even for concurrent requests.
+    const { count } = await tx.passwordResetToken.deleteMany({
+      where: { id: existingToken.id },
+    });
+    if (count === 0) return false;
+
+    const result = await tx.user.updateMany({
+      where: { email: existingToken.email },
+      data: { password: hashedPassword },
+    });
+    return result.count === 1;
   });
 
-  await prisma.passwordResetToken.delete({
-    where: { id: existingToken.id },
-  });
-
-  return { success: true, message: "Password updated!" };
+  return updated
+    ? ({ success: true } as const)
+    : ({ success: false, error: "invalidToken" } as const);
 }

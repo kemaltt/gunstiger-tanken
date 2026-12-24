@@ -30,16 +30,21 @@ export default function FavoritesScreen() {
 
   const updatePrices = async (currentFavs: FavoriteStation[]) => {
     try {
-      const ids = currentFavs.map(f => f.id).join(',');
-      const response = await axios.get(`${Config.API_BASE_URL}/prices`, {
-        params: { ids }
-      });
-      
-      if (response.data.ok && response.data.prices) {
+      // The prices endpoint accepts at most 10 stations per request.
+      const chunks: string[] = [];
+      for (let i = 0; i < currentFavs.length; i += 10) {
+        chunks.push(currentFavs.slice(i, i + 10).map(f => f.id).join(','));
+      }
+      const responses = await Promise.all(
+        chunks.map(ids => axios.get(`${Config.API_BASE_URL}/prices`, { params: { ids } }))
+      );
+      const prices = Object.assign({}, ...responses.map(r => r.data.prices));
+
+      if (Object.keys(prices).length > 0) {
         // Merge new prices into favorites list for display (but maybe not save to storage to avoid overwrite race? 
         // actually better to just update state for display)
         const updatedFavs = currentFavs.map(station => {
-          const priceData = response.data.prices[station.id];
+          const priceData = prices[station.id];
           if (priceData) {
             // TankerKoenig returns e5, e10, diesel. We need to pick one based on user pref? 
             // Or just update the one that was saved? 
@@ -59,7 +64,7 @@ export default function FavoritesScreen() {
             return {
               ...station,
               isOpen: priceData.status === 'open',
-              price: priceData.diesel // Update with live diesel price for now
+              price: priceData.diesel || undefined // Update with live diesel price for now
             };
           }
           return station;

@@ -1,44 +1,53 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { headers } from "next/headers";
 import bcrypt from "bcryptjs";
+import { prisma } from "@/lib/prisma";
 import { generateVerificationToken } from "@/lib/tokens";
-import { sendVerificationEmail } from "@/lib/mail";
+import { sendAccountExistsEmail, sendVerificationEmail } from "@/lib/mail";
+import { checkMailLimit } from "@/lib/rate-limit";
+import { isValidPassword, parseEmail } from "@/lib/validation";
 
 export async function registerUser(formData: FormData) {
-  const name = formData.get("name") as string;
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
+  const rawName = formData.get("name");
+  const name = typeof rawName === "string" ? rawName.trim() : "";
+  const email = parseEmail(formData.get("email"));
+  const password = formData.get("password");
 
-  if (!name || !email || !password) {
-    return { success: false, error: "Missing fields" };
+  if (!name || name.length > 100 || !email) {
+    return { success: false, error: "invalidInput" } as const;
+  }
+  if (!isValidPassword(password)) {
+    return { success: false, error: "weakPassword" } as const;
   }
 
   try {
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      return { success: false, error: "User already exists" };
+    if (!(await checkMailLimit(await headers(), email))) {
+      return { success: false, error: "tooManyRequests" } as const;
     }
 
+    // Hash before the lookup so both paths take similar time.
     const hashedPassword = await bcrypt.hash(password, 10);
+    const existingUser = await prisma.user.findUnique({ where: { email } });
 
-    await prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPassword,
-      },
-    });
+    // The response never reveals that the address is taken; its owner is told by mail.
+    if (existingUser?.emailVerified) {
+      await sendAccountExistsEmail(email);
+      return { success: true } as const;
+    }
 
-    const verificationToken = await generateVerificationToken(email);
-    await sendVerificationEmail(verificationToken.email, verificationToken.token);
+    if (!existingUser) {
+      await prisma.user.create({
+        data: { name, email, password: hashedPassword },
+      });
+    }
 
-    return { success: true, message: "Confirmation email sent!" };
+    const { token } = await generateVerificationToken(email);
+    await sendVerificationEmail(email, token);
+
+    return { success: true } as const;
   } catch (error) {
     console.error("Registration error:", error);
-    return { success: false, error: "Registration failed" };
+    return { success: false, error: "failed" } as const;
   }
 }

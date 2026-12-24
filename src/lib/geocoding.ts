@@ -5,9 +5,11 @@ export interface GeocodeResult {
 }
 
 export async function geocodeAddress(query: string): Promise<GeocodeResult | null> {
+  if (query.length > 200) return null;
+
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`,
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1&countrycodes=de`,
       {
         headers: {
           "User-Agent": "CleverTankenClone/1.0",

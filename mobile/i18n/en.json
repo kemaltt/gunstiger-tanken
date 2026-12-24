@@ -46,6 +46,16 @@
     "no_stations": "No stations found nearby. Please check your filters."
   },
   "station_detail": {
+    "overrides": "Special opening hours",
+    "report_correct_price": "Correct price, e.g. 1.659",
+    "report_invalid_price": "Please enter a valid price.",
+    "report_types": {
+      "wrongPriceDiesel": "Diesel price",
+      "wrongPriceE5": "Super E5 price",
+      "wrongPriceE10": "Super E10 price",
+      "wrongStatusOpen": "Shown as open, but is closed",
+      "wrongStatusClosed": "Shown as closed, but is open"
+    },
     "status": "Status",
     "address": "Address",
     "get_directions": "Get Directions",

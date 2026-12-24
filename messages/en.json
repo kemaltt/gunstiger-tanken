@@ -1,5 +1,7 @@
 {
   "HomePage": {
+    "useLocation": "Use my location",
+    "locationFailed": "Could not determine your location.",
     "title": "Fuel up cheaper now!",
     "subtitle": "Find gas stations in your area",
     "searchPlaceholder": "Zip code and/or City",
@@ -17,12 +19,8 @@
     "found": "{count} stations found",
     "oneFound": "1 station found",
     "noStations": "No gas stations found.",
-    "sortedByPrice": "Sorted by price",
-    "updated": "updated",
-    "ago": "just now",
     "open": "Open",
-    "closed": "Closed",
-    "distance": "mi"
+    "closed": "Closed"
   },
   "Sidebar": {
       "home": "Home",
@@ -77,7 +75,7 @@
   "ForgotPassword": {
       "title": "Forgot Password?",
       "emailRequired": "Please enter your email address.",
-      "success": "Password reset email has been sent.",
+      "success": "If an account exists for this address, a password reset email has been sent.",
       "error": "Something went wrong.",
       "emailLabel": "Email",
       "submit": "Send Reset Link"
@@ -101,12 +99,6 @@
   "StationDetail": {
     "address": "Address",
     "openingHours": "Opening Hours",
-    "days": {
-        "sat": "Saturday",
-        "sun": "Sunday",
-        "monFri": "Mon-Fri"
-    },
-    "disclaimer": "* Opening hours may vary (Mock Data)",
     "currentPrices": "Current Prices",
     "priceSource": "MTS-K Price",
     "startRoute": "Start Route",
@@ -115,5 +107,55 @@
     "loginToAdd": "Login to Add",
     "added": "Added to favorites",
     "removed": "Removed from favorites"
+  },
+  "Errors": {
+    "tooManyRequests": "Too many attempts. Please try again later.",
+    "weakPassword": "The password must be at least 8 characters long (72 at most).",
+    "invalidInput": "Please check your input.",
+    "invalidToken": "The link is invalid or has expired.",
+    "favoriteFailed": "Could not update favorites."
+  },
+  "StationInfo": {
+    "open": "Open",
+    "closed": "Closed",
+    "close": "Close",
+    "wholeDay": "Open 24 hours",
+    "noOpeningTimes": "No opening hours reported",
+    "overrides": "Special opening hours",
+    "noPrice": "No price",
+    "sortPrice": "Price",
+    "sortDistance": "Distance",
+    "onlyOpen": "Open now",
+    "map": "Map",
+    "unavailable": "Prices are currently unavailable. Please try again later."
+  },
+  "Complaint": {
+    "title": "Report wrong data",
+    "typeLabel": "What is wrong?",
+    "correctionLabel": "Correct value",
+    "hint": "The report is passed on to the official price authority (MTS-K) and the station operator.",
+    "submit": "Send",
+    "cancel": "Cancel",
+    "success": "Thank you! Your report has been submitted.",
+    "failed": "The report could not be submitted.",
+    "invalidCorrection": "Please enter a valid correct value.",
+    "types": {
+      "wrongStatusOpen": "Shown as open, but is closed",
+      "wrongStatusClosed": "Shown as closed, but is open",
+      "wrongPriceE5": "Super E5 price",
+      "wrongPriceE10": "Super E10 price",
+      "wrongPriceDiesel": "Diesel price",
+      "wrongPetrolStationName": "Name",
+      "wrongPetrolStationBrand": "Brand",
+      "wrongPetrolStationStreet": "Street",
+      "wrongPetrolStationHouseNumber": "House number",
+      "wrongPetrolStationPostcode": "Postcode",
+      "wrongPetrolStationPlace": "Town",
+      "wrongPetrolStationLocation": "Location (latitude, longitude)"
+    }
+  },
+  "Footer": {
+    "prices": "Price data:",
+    "geodata": "Geodata:"
   }
 }

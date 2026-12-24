@@ -4,22 +4,21 @@ import { Star } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useState, useEffect } from "react";
-import type { TankerKoenigStation } from "@/lib/tankerkoenig";
 import { toggleFavorite, isFavorite } from "@/actions/favorites";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 interface FavoriteButtonFullProps {
   stationId: string;
-  station?: TankerKoenigStation;
 }
 
-export function FavoriteButtonFull({ stationId, station }: FavoriteButtonFullProps) {
+export function FavoriteButtonFull({ stationId }: FavoriteButtonFullProps) {
   const { data: session } = useSession();
   const { openSidebar } = useSidebar();
   const [favorite, setFavorite] = useState(false);
   const [loading, setLoading] = useState(false);
   const t = useTranslations('StationDetail');
+  const tErrors = useTranslations('Errors');
 
   useEffect(() => {
     if (session) {
@@ -34,7 +33,7 @@ export function FavoriteButtonFull({ stationId, station }: FavoriteButtonFullPro
     }
 
     setLoading(true);
-    const result = await toggleFavorite(stationId, station);
+    const result = await toggleFavorite(stationId);
     
     if (result.success) {
       setFavorite(result.isFavorite ?? false);
@@ -43,6 +42,8 @@ export function FavoriteButtonFull({ stationId, station }: FavoriteButtonFullPro
       } else {
         toast.success(t('removed') || "Favorilerden çıkarıldı");
       }
+    } else {
+      toast.error(tErrors('favoriteFailed'));
     }
     setLoading(false);
   };

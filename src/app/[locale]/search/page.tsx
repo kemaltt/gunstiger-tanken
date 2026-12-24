@@ -23,7 +23,7 @@ export default async function SearchPage({
     if (coords) {
       center = [coords.lat, coords.lon];
       zoom = 13;
-      stations = await getStations(coords.lat, coords.lon, fuelType, radius);
+      stations = await getStations(coords.lat, coords.lon, fuelType, radius).catch(() => []);
     }
   }
 
@@ -56,7 +56,7 @@ export default async function SearchPage({
                   )}
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-primary">{station.price.toFixed(2)} <span className="text-sm font-normal">€</span></div>
+                  <div className="text-2xl font-bold text-primary">{station.price?.toFixed(3) ?? "–"} <span className="text-sm font-normal">€</span></div>
                   <div className="text-xs text-muted-foreground uppercase">{fuelType}</div>
                   <div className="text-xs text-muted-foreground">{station.dist} km</div>
                 </div>

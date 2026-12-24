@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "../globals.css";
+import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { Sidebar } from "@/components/Sidebar";
 import { FavoritesProvider } from "@/contexts/FavoritesContext";
@@ -48,6 +49,7 @@ export default async function LocaleLayout({
                 <Sidebar />
                 <FavoritesPanel />
                 <main className="relative">{children}</main>
+                <Footer />
               </FavoritesProvider>
             </SidebarProvider>
           </SessionProvider>

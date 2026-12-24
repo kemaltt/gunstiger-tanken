@@ -46,6 +46,16 @@
     "no_stations": "Yakınınızda istasyon bulunamadı. Lütfen filtreleri kontrol edin."
   },
   "station_detail": {
+    "overrides": "İstisnai çalışma saatleri",
+    "report_correct_price": "Doğru fiyat, ör. 1,659",
+    "report_invalid_price": "Lütfen geçerli bir fiyat girin.",
+    "report_types": {
+      "wrongPriceDiesel": "Dizel fiyatı",
+      "wrongPriceE5": "Super E5 fiyatı",
+      "wrongPriceE10": "Super E10 fiyatı",
+      "wrongStatusOpen": "Açık görünüyor ama kapalı",
+      "wrongStatusClosed": "Kapalı görünüyor ama açık"
+    },
     "status": "Durum",
     "address": "Adres",
     "get_directions": "Yol Tarifi Al",

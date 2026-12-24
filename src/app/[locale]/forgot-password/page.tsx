@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { sendPasswordResetEmail } from "@/lib/mail";
-import { generatePasswordResetToken } from "@/lib/tokens";
 import { resetPassword } from "@/actions/reset-password";
 import { useTranslations } from "next-intl";
 
@@ -11,6 +9,7 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const t = useTranslations('ForgotPassword');
+  const tErrors = useTranslations('Errors');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,7 +26,7 @@ export default function ForgotPasswordPage() {
     if (result.success) {
       setSuccess(t('success'));
     } else {
-      setError(result.error || t('error'));
+      setError(tErrors(result.error));
     }
   };
 

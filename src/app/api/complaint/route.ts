@@ -1,32 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sendComplaint, ComplaintData } from "@/lib/tankerkoenig";
+import { isComplaintType, parseCorrection, type ComplaintData } from "@/lib/complaint";
+import { sendComplaint } from "@/lib/tankerkoenig";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { tooManyRequests } from "@/lib/api-guard";
+import { isStationId } from "@/lib/validation";
+
+function parseComplaint(body: unknown): ComplaintData | null {
+  if (typeof body !== "object" || body === null) return null;
+  const { id, type, correction, ts } = body as Record<string, unknown>;
+
+  if (!isStationId(id) || !isComplaintType(type)) return null;
+  const parsed = parseCorrection(type, correction);
+  if (parsed === null) return null;
+  if (ts !== undefined && !Number.isSafeInteger(ts)) return null;
+
+  return { id, type, correction: parsed, ts: ts as number | undefined };
+}
 
 export async function POST(req: NextRequest) {
-  try {
-    const body: ComplaintData = await req.json();
+  const allowed = await checkRateLimit(`complaint:${getClientIp(req.headers)}`, {
+    max: 5,
+    windowSeconds: 60 * 60,
+  });
+  if (!allowed) return tooManyRequests();
 
-    if (!body.id || !body.type) {
-      return NextResponse.json(
-        { ok: false, message: "Missing required fields (id, type)" },
-        { status: 400 }
-      );
-    }
-
-    const success = await sendComplaint(body);
-
-    if (success) {
-      return NextResponse.json({ ok: true });
-    } else {
-      return NextResponse.json(
-        { ok: false, message: "Failed to submit complaint to TankerKoenig" },
-        { status: 502 }
-      );
-    }
-  } catch (error: any) {
-    console.error("Complaint API Error:", error);
+  const complaint = parseComplaint(await req.json().catch(() => null));
+  if (!complaint) {
     return NextResponse.json(
-      { ok: false, message: error.message || "Failed to process complaint" },
-      { status: 500 }
+      { ok: false, message: "Invalid complaint" },
+      { status: 400 }
     );
   }
+
+  if (await sendComplaint(complaint)) {
+    return NextResponse.json({ ok: true });
+  }
+  return NextResponse.json(
+    { ok: false, message: "Failed to submit complaint to TankerKoenig" },
+    { status: 502 }
+  );
 }

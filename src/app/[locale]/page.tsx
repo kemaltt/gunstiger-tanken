@@ -3,34 +3,58 @@ import { SearchForm } from "@/components/SearchForm";
 import Image from "next/image";
 import { Suspense } from "react";
 
+import { headers } from "next/headers";
 import { StationList } from "@/components/StationList";
 import { StationDetail } from "@/components/StationDetail";
 import { geocodeAddress } from "@/lib/geocoding";
-import { getStations } from "@/lib/tankerkoenig";
+import { checkMemoryLimit, getClientIp } from "@/lib/rate-limit";
+import { parseSearch, type Search } from "@/lib/search";
+import { getStationDetail, getStations } from "@/lib/tankerkoenig";
+import { isStationId } from "@/lib/validation";
+
+async function findStations(search: Search) {
+  const position =
+    search.lat !== undefined && search.lng !== undefined && !search.q
+      ? { lat: search.lat, lon: search.lng }
+      : await geocodeAddress(search.q!);
+  if (!position) return { stations: [], center: [0, 0] as [number, number] };
+
+  const all = await getStations(position.lat, position.lon, "all", search.r);
+  const stations = all
+    .map((station) => ({ ...station, price: station[search.type] }))
+    .filter((station) => !search.open || station.isOpen);
+  // The API already sorts by distance.
+  if (search.sort === "price") {
+    stations.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  }
+  return { stations, center: [position.lat, position.lon] as [number, number] };
+}
+
+async function loadContent(search: Search, id: string | undefined) {
+  const ip = getClientIp(await headers());
+  if (!checkMemoryLimit(`page:${ip}`, { max: 60, windowSeconds: 60 })) return null;
+
+  try {
+    return id
+      ? { station: await getStationDetail(id) }
+      : await findStations(search);
+  } catch {
+    return null; // Already logged where it failed.
+  }
+}
 
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; type?: string; r?: string; id?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const t = await getTranslations('HomePage');
-  const { q, type, r, id } = await searchParams;
-  const fuelType = (type as "diesel" | "e5" | "e10") || "diesel";
-  const radius = r ? parseInt(r) : 5;
-
-  let stations: any[] = [];
-  let selectedStation = null;
-
-  if (q) {
-    const coords = await geocodeAddress(q);
-    if (coords) {
-      stations = await getStations(coords.lat, coords.lon, "all", radius);
-      
-      if (id) {
-        selectedStation = stations.find((s) => s.id === id);
-      }
-    }
-  }
+  const tInfo = await getTranslations('StationInfo');
+  const params = await searchParams;
+  const search = parseSearch(params);
+  const id = isStationId(params.id) ? params.id : undefined;
+  const isSearch = Boolean(id || search.q || search.lat !== undefined);
+  const content = isSearch ? await loadContent(search, id) : null;
 
   return (
     <div className="relative flex min-h-[calc(100vh-4rem)] flex-col">
@@ -46,7 +70,7 @@ export default async function Home({
       </div>
 
       {/* Hero Section */}
-      <div className={`relative flex flex-col items-center justify-center px-4 py-10 text-center transition-all duration-500 ${q ? 'min-h-[40vh]' : 'flex-1'}`}>
+      <div className={`relative flex flex-col items-center justify-center px-4 py-10 text-center transition-all duration-500 ${isSearch ? 'min-h-[40vh]' : 'flex-1'}`}>
         <div className="relative z-10 w-full max-w-4xl">
           <h1 className="mb-2 text-3xl font-bold text-white sm:text-5xl">
             {t('title')}
@@ -66,13 +90,15 @@ export default async function Home({
       {/* Content Section (Results or Features) */}
       <div className="w-full bg-black/30 backdrop-blur-sm">
         <div className="container mx-auto min-h-[50vh] px-4 py-8">
-          {q ? (
+          {isSearch ? (
             // Search Results Mode
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              {selectedStation ? (
-                <StationDetail station={selectedStation} searchParams={{ q, type, r }} />
+              {content === null ? (
+                <p className="py-10 text-center text-xl text-white">{tInfo('unavailable')}</p>
+              ) : "station" in content ? (
+                <StationDetail station={content.station} search={search} />
               ) : (
-                <StationList stations={stations} searchParams={{ q, type, r }} />
+                <StationList stations={content.stations} center={content.center} search={search} />
               )}
             </div>
           ) : (

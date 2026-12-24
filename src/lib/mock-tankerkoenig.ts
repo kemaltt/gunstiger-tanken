@@ -86,10 +86,13 @@ export async function getMockStations(
       lat: lat + latOffset,
       lng: lng + lngOffset,
       dist: seededRandom(seed + 3) * radius,
+      diesel: 1.6 + seededRandom(seed + 4) * 0.3,
+      e5: 1.7 + seededRandom(seed + 5) * 0.3,
+      e10: 1.65 + seededRandom(seed + 6) * 0.3,
       price: 1.6 + seededRandom(seed + 4) * 0.3, // Price between 1.60 and 1.90
       isOpen: true,
     });
   }
 
-  return stations.sort((a, b) => a.price - b.price);
+  return stations.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
 }

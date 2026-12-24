@@ -31,6 +31,7 @@ export function Sidebar() {
   
   const t = useTranslations('Sidebar');
   const tAuth = useTranslations('Auth');
+  const tErrors = useTranslations('Errors');
 
   const handleResendVerification = async () => {
     const { resendVerification } = await import("@/actions/resend-verification");
@@ -40,6 +41,8 @@ export function Sidebar() {
       setResendSuccess(true);
       toast.success(tAuth('sent'));
       setTimeout(() => setResendSuccess(false), 5000);
+    } else {
+      toast.error(tErrors(result.error));
     }
   };
 
@@ -73,13 +76,10 @@ export function Sidebar() {
     });
 
     if (result?.error) {
-      console.log("Login failed, checking verification...");
-      const { checkEmailVerification } = await import("@/actions/check-verification");
-      const { verified, hasPassword } = await checkEmailVerification(email);
-      
-      
-      if (hasPassword && verified === false) {
+      if (result.code === "email_not_verified") {
         setVerificationError(true);
+      } else if (result.code === "rate_limited") {
+        toast.error(tErrors('tooManyRequests'));
       } else {
         // setLoginError(tAuth('loginError'));
         toast.error(tAuth('loginError'));

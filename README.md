@@ -111,21 +111,22 @@ npm install
 # Veritabanı
 DATABASE_URL="postgresql://username:password@localhost:5432/clever_tanken"
 
-# NextAuth.js
+# NextAuth.js (zorunlu, oluşturmak için: npx auth secret veya openssl rand -base64 32)
 AUTH_SECRET="your-secret-key-here"
 
 # Tankerkönig API
 TANKERKOENIG_API_KEY="your-tankerkoenig-api-key"
 
 # E-posta (SMTP)
-SMTP_HOST="smtp.example.com"
-SMTP_PORT="587"
-SMTP_USER="your-email@example.com"
-SMTP_PASSWORD="your-email-password"
+EMAIL_HOST="smtp.example.com"
+EMAIL_PORT="587"
+EMAIL_SECURE="false"
+EMAIL_USER="your-email@example.com"
+EMAIL_PASS="your-email-password"
 EMAIL_FROM="noreply@clever-tanken.de"
 
 # Uygulama URL
-NEXT_PUBLIC_APP_URL="http://localhost:4000"
+FRONTEND_URL="http://localhost:4000"
 ```
 
 ### 4. Veritabanını Hazırlayın

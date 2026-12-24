@@ -6,6 +6,7 @@ import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
+import Attribution from '@/components/Attribution';
 import Config from '@/constants/Config';
 
 interface Station {
@@ -17,7 +18,7 @@ interface Station {
   lat: number;
   lng: number;
   dist: number;
-  price: number;
+  price: number | null;
   isOpen: boolean;
 }
 
@@ -154,6 +155,7 @@ export default function ResultsScreen() {
           renderItem={renderStation}
           contentContainerStyle={{ paddingTop: 16, paddingBottom: 100 }}
           showsVerticalScrollIndicator={false}
+          ListFooterComponent={<Attribution />}
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center mt-20 px-10">
               <View className="bg-white/5 p-6 rounded-full mb-4">

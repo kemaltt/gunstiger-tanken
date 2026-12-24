@@ -1,5 +1,7 @@
 {
   "HomePage": {
+    "useLocation": "Meinen Standort verwenden",
+    "locationFailed": "Ihr Standort konnte nicht ermittelt werden.",
     "title": "Jetzt günstig tanken!",
     "subtitle": "Tankstellen in Deiner Umgebung finden",
     "searchPlaceholder": "PLZ und/oder Ort",
@@ -17,12 +19,8 @@
     "found": "{count} Tankstellen gefunden",
     "oneFound": "1 Tankstelle gefunden",
     "noStations": "Keine Tankstellen gefunden.",
-    "sortedByPrice": "Sortiert nach Preis",
-    "updated": "aktualisiert",
-    "ago": "vor kurzem",
     "open": "Geöffnet",
-    "closed": "Geschlossen",
-    "distance": "km"
+    "closed": "Geschlossen"
   },
   "Sidebar": {
       "home": "Home",
@@ -77,7 +75,7 @@
   "ForgotPassword": {
       "title": "Passwort vergessen?",
       "emailRequired": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
-      "success": "E-Mail zum Zurücksetzen des Passworts wurde gesendet.",
+      "success": "Falls ein Konto mit dieser Adresse existiert, wurde eine E-Mail zum Zurücksetzen gesendet.",
       "error": "Etwas ist schief gelaufen.",
       "emailLabel": "E-Mail",
       "submit": "Link zum Zurücksetzen senden"
@@ -101,12 +99,6 @@
   "StationDetail": {
     "address": "Adresse",
     "openingHours": "Öffnungszeiten",
-    "days": {
-        "sat": "Samstag",
-        "sun": "Sonntag",
-        "monFri": "Mo-Fr"
-    },
-    "disclaimer": "* Öffnungszeiten können abweichen (Mock Data)",
     "currentPrices": "Aktuelle Preise",
     "priceSource": "MTS-K Preis",
     "startRoute": "Route starten",
@@ -115,5 +107,55 @@
     "loginToAdd": "Einloggen um hinzuzufügen",
     "added": "Zu Favoriten hinzugefügt",
     "removed": "Aus Favoriten entfernt"
+  },
+  "Errors": {
+    "tooManyRequests": "Zu viele Versuche. Bitte versuchen Sie es später erneut.",
+    "weakPassword": "Das Passwort muss mindestens 8 Zeichen lang sein (höchstens 72).",
+    "invalidInput": "Bitte überprüfen Sie Ihre Eingaben.",
+    "invalidToken": "Der Link ist ungültig oder abgelaufen.",
+    "favoriteFailed": "Favoriten konnten nicht aktualisiert werden."
+  },
+  "StationInfo": {
+    "open": "Geöffnet",
+    "closed": "Geschlossen",
+    "close": "Schließen",
+    "wholeDay": "24 Stunden geöffnet",
+    "noOpeningTimes": "Keine Öffnungszeiten gemeldet",
+    "overrides": "Abweichende Öffnungszeiten",
+    "noPrice": "Kein Preis",
+    "sortPrice": "Preis",
+    "sortDistance": "Entfernung",
+    "onlyOpen": "Jetzt geöffnet",
+    "map": "Karte",
+    "unavailable": "Preise sind derzeit nicht verfügbar. Bitte versuchen Sie es später erneut."
+  },
+  "Complaint": {
+    "title": "Falsche Daten melden",
+    "typeLabel": "Was ist falsch?",
+    "correctionLabel": "Richtiger Wert",
+    "hint": "Die Meldung wird an die Markttransparenzstelle (MTS-K) und den Betreiber der Tankstelle weitergeleitet.",
+    "submit": "Senden",
+    "cancel": "Abbrechen",
+    "success": "Vielen Dank! Ihre Meldung wurde übermittelt.",
+    "failed": "Die Meldung konnte nicht übermittelt werden.",
+    "invalidCorrection": "Bitte geben Sie einen gültigen richtigen Wert ein.",
+    "types": {
+      "wrongStatusOpen": "Als geöffnet angezeigt, ist aber geschlossen",
+      "wrongStatusClosed": "Als geschlossen angezeigt, ist aber geöffnet",
+      "wrongPriceE5": "Preis Super E5",
+      "wrongPriceE10": "Preis Super E10",
+      "wrongPriceDiesel": "Preis Diesel",
+      "wrongPetrolStationName": "Name",
+      "wrongPetrolStationBrand": "Marke",
+      "wrongPetrolStationStreet": "Straße",
+      "wrongPetrolStationHouseNumber": "Hausnummer",
+      "wrongPetrolStationPostcode": "Postleitzahl",
+      "wrongPetrolStationPlace": "Ort",
+      "wrongPetrolStationLocation": "Position (Breite, Länge)"
+    }
+  },
+  "Footer": {
+    "prices": "Preisdaten:",
+    "geodata": "Geodaten:"
   }
 }

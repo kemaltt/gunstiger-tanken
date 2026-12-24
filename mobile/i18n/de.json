@@ -46,6 +46,16 @@
     "no_stations": "Keine Stationen in der Nähe gefunden. Bitte Filter prüfen."
   },
   "station_detail": {
+    "overrides": "Abweichende Öffnungszeiten",
+    "report_correct_price": "Richtiger Preis, z. B. 1,659",
+    "report_invalid_price": "Bitte geben Sie einen gültigen Preis ein.",
+    "report_types": {
+      "wrongPriceDiesel": "Preis Diesel",
+      "wrongPriceE5": "Preis Super E5",
+      "wrongPriceE10": "Preis Super E10",
+      "wrongStatusOpen": "Als geöffnet angezeigt, ist aber geschlossen",
+      "wrongStatusClosed": "Als geschlossen angezeigt, ist aber geöffnet"
+    },
     "status": "Status",
     "address": "Adresse",
     "get_directions": "Route starten",

@@ -7,11 +7,13 @@ import { registerUser } from "@/actions/register";
 import { useSidebar } from "@/contexts/SidebarContext";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { MIN_PASSWORD_LENGTH } from "@/lib/validation";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { openSidebar } = useSidebar();
   const t = useTranslations('Register');
+  const tErrors = useTranslations('Errors');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -31,7 +33,7 @@ export default function RegisterPage() {
         router.push("/");
         setTimeout(() => openSidebar(), 100);
       } else {
-        toast.error(result.error || t('failed'));
+        toast.error(result.error === 'failed' ? t('failed') : tErrors(result.error));
       }
   };
 
@@ -65,6 +67,8 @@ export default function RegisterPage() {
               name="password"
               type="password"
               required
+              minLength={MIN_PASSWORD_LENGTH}
+              autoComplete="new-password"
               className="w-full rounded-lg border bg-background px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>

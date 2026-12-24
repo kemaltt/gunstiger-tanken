@@ -2,9 +2,10 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import type { TankerKoenigStation } from "@/lib/tankerkoenig";
+import { getPrices, getStationDetail, type StationPrices } from "@/lib/tankerkoenig";
+import { isStationId } from "@/lib/validation";
 
-export async function toggleFavorite(stationId: string, stationData?: TankerKoenigStation) {
+export async function toggleFavorite(stationId: string) {
   try {
     const session = await auth();
     
@@ -13,7 +14,7 @@ export async function toggleFavorite(stationId: string, stationData?: TankerKoen
     }
 
     // Check if already favorited
-    const existing = await (prisma as any).favorite.findUnique({
+    const existing = await prisma.favorite.findUnique({
       where: {
         userId_stationId: {
           userId: session.user.id,
@@ -24,52 +25,43 @@ export async function toggleFavorite(stationId: string, stationData?: TankerKoen
 
     if (existing) {
       // Remove from favorites - no station data needed
-      await (prisma as any).favorite.delete({
+      await prisma.favorite.delete({
         where: {
           id: existing.id,
         },
       });
       return { success: true, isFavorite: false };
     } else {
-      // Add to favorites - station data is required
-      if (!stationData) {
-        // If station not in DB and no data provided, we can't create relation
-        // Check if station exists in DB first
-        const stationExists = await (prisma as any).station.findUnique({
-             where: { id: stationId }
-        });
+      // Station rows are shared by all users, so their data must come from
+      // TankerKoenig and never from the client.
+      if (!isStationId(stationId)) {
+        return { success: false, error: "Invalid station" };
+      }
 
-        if (!stationExists) {
-             return { success: false, error: "Station data required for first-time favorite" };
-        }
-      } else {
-          // Upsert station data
-          await (prisma as any).station.upsert({
-            where: { id: stationId },
-            create: {
-                id: stationData.id,
-                name: stationData.name,
-                brand: stationData.brand,
-                street: stationData.street,
-                houseNumber: stationData.houseNumber ? String(stationData.houseNumber) : null,
-                postCode: String(stationData.postCode),
-                place: stationData.place,
-                lat: stationData.lat,
-                lng: stationData.lng,
-                isOpen: stationData.isOpen ?? true,
-                // We don't save prices to DB for now to keep it simple, or we could add them
-            },
-            update: {
-                // Update basic info in case it changed
-                name: stationData.name,
-                brand: stationData.brand,
-                isOpen: stationData.isOpen ?? true,
-            }
-          });
+      const station = await getStationDetail(stationId).catch(() => null);
+      if (station) {
+        const data = {
+          name: station.name,
+          brand: station.brand,
+          street: station.street,
+          houseNumber: station.houseNumber ? String(station.houseNumber) : null,
+          postCode: String(station.postCode),
+          place: station.place,
+          lat: station.lat,
+          lng: station.lng,
+          isOpen: station.isOpen ?? true,
+        };
+        await prisma.station.upsert({
+          where: { id: stationId },
+          create: { id: stationId, ...data },
+          update: data,
+        });
+      } else if (!(await prisma.station.findUnique({ where: { id: stationId } }))) {
+        return { success: false, error: "Station unavailable" };
       }
 
       // Create favorite relation
-      await (prisma as any).favorite.create({
+      await prisma.favorite.create({
         data: {
           userId: session.user.id,
           stationId: stationId,
@@ -91,7 +83,7 @@ export async function isFavorite(stationId: string) {
       return false;
     }
 
-    const favorite = await (prisma as any).favorite.findUnique({
+    const favorite = await prisma.favorite.findUnique({
       where: {
         userId_stationId: {
           userId: session.user.id,
@@ -115,7 +107,7 @@ export async function getFavorites() {
       return [];
     }
 
-    const favorites = await (prisma as any).favorite.findMany({
+    const favorites = await prisma.favorite.findMany({
       where: {
         userId: session.user.id,
       },
@@ -132,4 +124,26 @@ export async function getFavorites() {
     console.error("Error getting favorites:", error);
     return [];
   }
+}
+
+/** Current prices of the user's favorites, keyed by station id. */
+export async function getFavoritePrices(): Promise<Record<string, StationPrices>> {
+  const session = await auth();
+  if (!session?.user?.id) return {};
+
+  const favorites = await prisma.favorite.findMany({
+    where: { userId: session.user.id },
+    orderBy: { createdAt: "desc" },
+    select: { stationId: true },
+    take: 50, // at most five upstream requests
+  });
+  const ids = favorites.map((f) => f.stationId).filter(isStationId);
+
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
+
+  const results = await Promise.all(
+    chunks.map((chunk) => getPrices(chunk).catch(() => ({})))
+  );
+  return Object.assign({}, ...results);
 }

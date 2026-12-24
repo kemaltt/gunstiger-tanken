@@ -1,5 +1,7 @@
 {
   "HomePage": {
+    "useLocation": "Konumumu kullan",
+    "locationFailed": "Konumunuz belirlenemedi.",
     "title": "Şimdi ucuza benzin al!",
     "subtitle": "Bölgendeki benzin istasyonlarını bul",
     "searchPlaceholder": "Posta kodu ve/veya Şehir",
@@ -17,12 +19,8 @@
     "found": "{count} istasyon bulundu",
     "oneFound": "1 istasyon bulundu",
     "noStations": "Benzin istasyonu bulunamadı.",
-    "sortedByPrice": "Fiyata göre sıralandı",
-    "updated": "güncellendi",
-    "ago": "az önce",
     "open": "Açık",
-    "closed": "Kapalı",
-    "distance": "km"
+    "closed": "Kapalı"
   },
   "Sidebar": {
       "home": "Ana Sayfa",
@@ -77,7 +75,7 @@
   "ForgotPassword": {
       "title": "Şifremi Unuttum",
       "emailRequired": "Lütfen e-posta adresinizi girin.",
-      "success": "Şifre sıfırlama bağlantısı gönderildi.",
+      "success": "Bu adrese ait bir hesap varsa şifre sıfırlama e-postası gönderildi.",
       "error": "Bir şeyler ters gitti.",
       "emailLabel": "E-posta",
       "submit": "Sıfırlama Bağlantısı Gönder"
@@ -101,12 +99,6 @@
   "StationDetail": {
     "address": "Adres",
     "openingHours": "Çalışma Saatleri",
-    "days": {
-        "sat": "Cumartesi",
-        "sun": "Pazar",
-        "monFri": "Pzt-Cum"
-    },
-    "disclaimer": "* Çalışma saatleri değişiklik gösterebilir (Test Verisi)",
     "currentPrices": "Güncel Fiyatlar",
     "priceSource": "MTS-K Fiyatı",
     "startRoute": "Rota Oluştur",
@@ -115,5 +107,55 @@
     "loginToAdd": "Eklemek için Giriş Yap",
     "added": "Favorilere eklendi",
     "removed": "Favorilerden çıkarıldı"
+  },
+  "Errors": {
+    "tooManyRequests": "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin.",
+    "weakPassword": "Şifre en az 8 karakter olmalıdır (en fazla 72).",
+    "invalidInput": "Lütfen girdiğiniz bilgileri kontrol edin.",
+    "invalidToken": "Bağlantı geçersiz veya süresi dolmuş.",
+    "favoriteFailed": "Favoriler güncellenemedi."
+  },
+  "StationInfo": {
+    "open": "Açık",
+    "closed": "Kapalı",
+    "close": "Kapat",
+    "wholeDay": "24 saat açık",
+    "noOpeningTimes": "Çalışma saati bildirilmemiş",
+    "overrides": "İstisnai çalışma saatleri",
+    "noPrice": "Fiyat yok",
+    "sortPrice": "Fiyat",
+    "sortDistance": "Mesafe",
+    "onlyOpen": "Şu an açık",
+    "map": "Harita",
+    "unavailable": "Fiyatlara şu anda ulaşılamıyor. Lütfen daha sonra tekrar deneyin."
+  },
+  "Complaint": {
+    "title": "Yanlış bilgi bildir",
+    "typeLabel": "Yanlış olan nedir?",
+    "correctionLabel": "Doğru değer",
+    "hint": "Bildirim, resmî fiyat kurumuna (MTS-K) ve istasyon işletmecisine iletilir.",
+    "submit": "Gönder",
+    "cancel": "Vazgeç",
+    "success": "Teşekkürler! Bildiriminiz iletildi.",
+    "failed": "Bildirim gönderilemedi.",
+    "invalidCorrection": "Lütfen geçerli bir doğru değer girin.",
+    "types": {
+      "wrongStatusOpen": "Açık görünüyor ama kapalı",
+      "wrongStatusClosed": "Kapalı görünüyor ama açık",
+      "wrongPriceE5": "Super E5 fiyatı",
+      "wrongPriceE10": "Super E10 fiyatı",
+      "wrongPriceDiesel": "Dizel fiyatı",
+      "wrongPetrolStationName": "İsim",
+      "wrongPetrolStationBrand": "Marka",
+      "wrongPetrolStationStreet": "Cadde",
+      "wrongPetrolStationHouseNumber": "Kapı numarası",
+      "wrongPetrolStationPostcode": "Posta kodu",
+      "wrongPetrolStationPlace": "Şehir",
+      "wrongPetrolStationLocation": "Konum (enlem, boylam)"
+    }
+  },
+  "Footer": {
+    "prices": "Fiyat verileri:",
+    "geodata": "Harita verileri:"
   }
 }
