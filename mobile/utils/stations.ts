@@ -48,7 +48,8 @@ export async function locate(ask: boolean): Promise<Position | null> {
     ? await Location.requestForegroundPermissionsAsync()
     : await Location.getForegroundPermissionsAsync();
   if (!granted) return null;
-  const { coords } = await Location.getCurrentPositionAsync({});
+  // Android may otherwise ask to change the location settings, even if nobody asked for the position.
+  const { coords } = await Location.getCurrentPositionAsync({ mayShowUserSettingsDialog: ask });
   // Rounded to about 100 m: enough for the search, and better for privacy and caching.
   const round = (value: number) => Math.round(value * 1000) / 1000;
   return { lat: round(coords.latitude), lng: round(coords.longitude) };

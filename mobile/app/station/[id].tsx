@@ -29,7 +29,7 @@ type StationDetail = Omit<Station, 'dist'> & {
 };
 
 /** Without the status bar. */
-const MAP_HEIGHT = 180;
+const MAP_HEIGHT = Config.HAS_MAPS ? 180 : 60;
 
 const WEBSITE = 'https://tanken.kemaldev.com';
 
@@ -109,24 +109,26 @@ export default function StationDetailScreen() {
         onScroll={(e) => setPastMap(e.nativeEvent.contentOffset.y > MAP_HEIGHT)}
       >
         <View style={{ height: insets.top + MAP_HEIGHT, backgroundColor: theme.land }}>
-          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
-            <MapView
-              style={StyleSheet.absoluteFill}
-              // The station lies below the middle, clear of the buttons.
-              region={{ latitude: station.lat + 0.001, longitude: station.lng, latitudeDelta: 0.008, longitudeDelta: 0.008 }}
-              userInterfaceStyle={theme.dark ? 'dark' : 'light'}
-              showsPointsOfInterest={false}
-              liteMode
-            >
-              <Marker
-                coordinate={{ latitude: station.lat, longitude: station.lng }}
-                anchor={{ x: 0.5, y: 1 }}
-                centerOffset={{ x: 0, y: -20 }}
+          {Config.HAS_MAPS && (
+            <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
+              <MapView
+                style={StyleSheet.absoluteFill}
+                // The station lies below the middle, clear of the buttons.
+                region={{ latitude: station.lat + 0.001, longitude: station.lng, latitudeDelta: 0.008, longitudeDelta: 0.008 }}
+                userInterfaceStyle={theme.dark ? 'dark' : 'light'}
+                showsPointsOfInterest={false}
+                liteMode
               >
-                <Pin price={price} best selected={false} closed={!station.isOpen} />
-              </Marker>
-            </MapView>
-          </View>
+                <Marker
+                  coordinate={{ latitude: station.lat, longitude: station.lng }}
+                  anchor={{ x: 0.5, y: 1 }}
+                  centerOffset={{ x: 0, y: -20 }}
+                >
+                  <Pin price={price} best selected={false} closed={!station.isOpen} />
+                </Marker>
+              </MapView>
+            </View>
+          )}
           <View style={{ flexDirection: 'row', gap: 8, marginTop: insets.top + 4, marginHorizontal: 16 }}>
             <IconButton label={t('common.back')} onPress={goBack} style={[styles.shadow, { marginRight: 'auto' }]}>
               <ChevronLeft size={26} color={theme.ink} />

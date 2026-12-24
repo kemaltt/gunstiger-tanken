@@ -10,6 +10,7 @@ import PriceMap from '@/components/PriceMap';
 import StationCard from '@/components/StationCard';
 import StationRow from '@/components/StationRow';
 import { Button, IconButton, Segments, Title, Txt } from '@/components/ui';
+import Config from '@/constants/Config';
 import { useSettings, useTheme } from '@/contexts/Settings';
 import { formatAmount, formatPrice, formatTenth } from '@/utils/format';
 import { averagePrice, cheapestPrice, FUEL_KEYS, FUELS, fetchStations, locate, type Position, type Station } from '@/utils/stations';
@@ -38,7 +39,7 @@ export default function ResultsScreen() {
   const params = useLocalSearchParams<{ location?: string; lat?: string; lng?: string; rad?: string }>();
   const [result, setResult] = useState<Result>({ state: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
-  const [view, setView] = useState<'map' | 'list'>('map');
+  const [view, setView] = useState<'map' | 'list'>(Config.HAS_MAPS ? 'map' : 'list');
   const [sort, setSort] = useState<'price' | 'dist'>('price');
   const [picked, setPicked] = useState<string>();
   const [cardHeight, setCardHeight] = useState(210);
@@ -214,9 +215,11 @@ export default function ResultsScreen() {
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <Title>{t('results.found', { count: stations.length })}</Title>
-              <IconButton label={t('results.show_map')} onPress={() => setView('map')} style={{ backgroundColor: theme.soft }}>
-                <MapIcon size={24} color={theme.ink} />
-              </IconButton>
+              {Config.HAS_MAPS && (
+                <IconButton label={t('results.show_map')} onPress={() => setView('map')} style={{ backgroundColor: theme.soft }}>
+                  <MapIcon size={24} color={theme.ink} />
+                </IconButton>
+              )}
             </View>
             {fuels}
             {cheapest !== null && (
