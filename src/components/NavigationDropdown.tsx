@@ -1,62 +1,62 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { Navigation, Map, ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Map } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-interface NavigationDropdownProps {
-  lat: number;
-  lng: number;
-}
-
-export function NavigationDropdown({ lat, lng }: NavigationDropdownProps) {
+export function NavigationDropdown({ lat, lng }: { lat: number; lng: number }) {
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const t = useTranslations('StationDetail');
+  const ref = useRef<HTMLDivElement>(null);
+  const t = useTranslations("StationDetail");
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    if (!isOpen) return;
+    const handlePointer = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setIsOpen(false);
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointer);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [isOpen]);
+
+  const targets = [
+    ["Google Maps", `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`],
+    ["Apple Maps", `https://maps.apple.com/?daddr=${lat},${lng}`],
+  ];
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative flex-1 sm:flex-none" ref={ref}>
       <button
+        type="button"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-center gap-2 rounded bg-[#0078BE] py-3 font-medium text-white transition-colors hover:bg-[#006098]"
+        className="btn-primary w-full whitespace-nowrap"
       >
-        <Navigation className="h-5 w-5" />
-        <span>{t('startRoute')}</span>
+        {t("startRoute")}
         <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       {isOpen && (
-        <div className="absolute bottom-full left-0 mb-2 w-full overflow-hidden rounded-lg border border-gray-100 bg-white shadow-lg z-10">
-          <a
-            href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 px-4 py-3 text-[#003050] hover:bg-gray-50"
-            onClick={() => setIsOpen(false)}
-          >
-            <Map className="h-4 w-4" />
-            Google Maps
-          </a>
-          <a
-            href={`http://maps.apple.com/?daddr=${lat},${lng}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 px-4 py-3 text-[#003050] hover:bg-gray-50"
-            onClick={() => setIsOpen(false)}
-          >
-            <Map className="h-4 w-4" />
-            Apple Maps
-          </a>
+        <div className="absolute bottom-full right-0 z-10 mb-2 min-w-full overflow-hidden rounded-ui border bg-panel text-ink shadow-lg">
+          {targets.map(([name, href]) => (
+            <a
+              key={name}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setIsOpen(false)}
+              className="flex min-h-12 items-center gap-3 whitespace-nowrap px-4 font-semibold hover:bg-soft"
+            >
+              <Map className="h-4 w-4" />
+              {name}
+            </a>
+          ))}
         </div>
       )}
     </div>

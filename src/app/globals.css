@@ -1,93 +1,323 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
+/* "inline" makes utilities read the variables where they are used, so that the
+   previews in the settings can show another theme than the page. */
+@theme inline {
+  --font-sans: var(--font), Arial, sans-serif;
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-panel: var(--panel);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-head: var(--head);
+  --color-head-ink: var(--head-ink);
+  --color-logo: var(--logo);
+  --color-form-line: var(--form-line);
+  --color-search: var(--search);
+  --color-search-ink: var(--search-ink);
+  --color-login: var(--login);
+  --color-login-ink: var(--login-ink);
+  --color-calc: var(--calc);
+  --color-calc-ink: var(--calc-ink);
+  --color-tab-on: var(--tab-on);
+  --color-tab-on-ink: var(--tab-on-ink);
+  --color-tab-ink: var(--tab-ink);
+  --color-row-on: var(--row-on);
+  --color-good: var(--good);
+  --color-best-ink: var(--best-ink);
+  --color-pin-bg: var(--pin-bg);
+  --color-pin-ink: var(--pin-ink);
+  --color-best: var(--best);
+  --color-best-pin: var(--best-pin);
+  --color-sel: var(--sel);
+  --color-sel-ink: var(--sel-ink);
   --color-ring: var(--ring);
-  --radius: 0.75rem;
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-land: var(--land);
+  --color-park: var(--park);
+  --color-water: var(--water);
+  --color-road: var(--road);
+  --color-main: var(--main);
+  --color-me: var(--me);
+  --color-halo: var(--halo);
+  --color-card-bg: var(--card-bg);
+  --color-card-ink: var(--card-ink);
+  --color-card-line: var(--card-line);
+  --color-field: var(--field);
+  --color-bad: var(--bad);
+  --radius-ui: var(--r);
+  --radius-ui-sm: var(--rs);
+  --radius-ui-card: var(--rcard);
 }
 
-:root {
-  --background: hsl(210 40% 98%);
-  --foreground: hsl(222 47% 11%);
-
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(222 47% 11%);
-
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(222 47% 11%);
-
-  --primary: hsl(221 83% 53%);
-  --primary-foreground: hsl(210 40% 98%);
-
-  --secondary: hsl(210 40% 96.1%);
-  --secondary-foreground: hsl(222 47% 11%);
-
-  --muted: hsl(210 40% 96.1%);
-  --muted-foreground: hsl(215.4 16.3% 46.9%);
-
-  --accent: hsl(210 40% 96.1%);
-  --accent-foreground: hsl(222 47% 11%);
-
-  --destructive: hsl(0 84.2% 60.2%);
-  --destructive-foreground: hsl(210 40% 98%);
-
-  --border: hsl(214.3 31.8% 91.4%);
-  --input: hsl(214.3 31.8% 91.4%);
-  --ring: hsl(221 83% 53%);
+:root,
+[data-theme="karte"] {
+  color-scheme: light;
+  --font: var(--font-figtree);
+  --ink: #1b1a1f;
+  --sub: #57535f;
+  --panel: #ffffff;
+  --soft: #eeecf1;
+  --line: #dedbe3;
+  --head: #ffffff;
+  --head-ink: #1b1a1f;
+  --logo: #c42a18;
+  --form-line: #1b1a1f;
+  --search: #1b1a1f;
+  --search-ink: #ffffff;
+  --login: #eeecf1;
+  --login-ink: #1b1a1f;
+  --calc: #ffd400;
+  --calc-ink: #1b1a1f;
+  --tab-on: #ffffff;
+  --tab-on-ink: #1b1a1f;
+  --tab-ink: #4d4a55;
+  --row-on: #f3f1f5;
+  --good: #17703c;
+  --best-ink: #c42a18;
+  --pin-bg: #ffffff;
+  --pin-ink: #1b1a1f;
+  --best: #d3321f;
+  --best-pin: #ffffff;
+  --sel: #1b1a1f;
+  --sel-ink: #ffffff;
+  --ring: #1b1a1f;
+  --accent: #d3321f;
+  --accent-ink: #ffffff;
+  --land: #f0ede6;
+  --park: #cfe3c4;
+  --water: #a9d2ea;
+  --road: #ffffff;
+  --main: #f3c76a;
+  --me: #1c62d6;
+  --halo: rgba(28, 98, 214, 0.2);
+  --card-bg: #ffffff;
+  --card-ink: #1b1a1f;
+  --card-line: transparent;
+  --field: #1b1a1f;
+  --bad: #b3261a;
+  --r: 14px;
+  --rs: 11px;
+  --rcard: 20px;
+  --rpin: 14px 14px 14px 3px;
 }
 
-.dark {
-  --background: hsl(222 47% 11%);
-  --foreground: hsl(210 40% 98%);
+[data-theme="autobahn"] {
+  color-scheme: light;
+  --font: var(--font-overpass);
+  --ink: #10233c;
+  --sub: #435670;
+  --panel: #ffffff;
+  --soft: #e3edf9;
+  --line: #c3d0df;
+  --head: #0b4ea2;
+  --head-ink: #ffffff;
+  --logo: #ffffff;
+  --form-line: #ffffff;
+  --search: #ffb800;
+  --search-ink: #10233c;
+  --login: #ffffff;
+  --login-ink: #0b4ea2;
+  --calc: #10233c;
+  --calc-ink: #ffffff;
+  --tab-on: #0b4ea2;
+  --tab-on-ink: #ffffff;
+  --tab-ink: #10233c;
+  --row-on: #e3edf9;
+  --good: #176638;
+  --best-ink: #0b4ea2;
+  --pin-bg: #ffffff;
+  --pin-ink: #10233c;
+  --best: #0b4ea2;
+  --best-pin: #ffffff;
+  --sel: #10233c;
+  --sel-ink: #ffffff;
+  --ring: #ffb800;
+  --accent: #ffb800;
+  --accent-ink: #10233c;
+  --land: #e4efe8;
+  --park: #a9cdb9;
+  --water: #a9d3f2;
+  --road: #ffffff;
+  --main: #8b97a6;
+  --me: #10233c;
+  --halo: rgba(16, 35, 60, 0.18);
+  --card-bg: #0b4ea2;
+  --card-ink: #ffffff;
+  --card-line: #ffffff;
+  --field: #10233c;
+  --bad: #b3261a;
+  --r: 8px;
+  --rs: 6px;
+  --rcard: 18px;
+  --rpin: 8px;
+}
 
-  --card: hsl(217 33% 17%);
-  --card-foreground: hsl(210 40% 98%);
-
-  --popover: hsl(222 47% 11%);
-  --popover-foreground: hsl(210 40% 98%);
-
-  --primary: hsl(217 91% 60%);
-  --primary-foreground: hsl(222 47% 11%);
-
-  --secondary: hsl(217 33% 17%);
-  --secondary-foreground: hsl(210 40% 98%);
-
-  --muted: hsl(217 33% 17%);
-  --muted-foreground: hsl(215 20.2% 65.1%);
-
-  --accent: hsl(217 33% 17%);
-  --accent-foreground: hsl(210 40% 98%);
-
-  --destructive: hsl(0 62.8% 30.6%);
-  --destructive-foreground: hsl(210 40% 98%);
-
-  --border: hsl(217 33% 17%);
-  --input: hsl(217 33% 17%);
-  --ring: hsl(224.3 76.3% 48%);
+[data-theme="nacht"] {
+  color-scheme: dark;
+  --font: var(--font-sora);
+  --ink: #eaf5f2;
+  --sub: #b4cfcb;
+  --panel: #0a2a30;
+  --soft: #143f46;
+  --line: #24545a;
+  --head: #06222a;
+  --head-ink: #ffffff;
+  --logo: #ffffff;
+  --form-line: #ffffff;
+  --search: #ff6a55;
+  --search-ink: #0a2a30;
+  --login: #ffe6cc;
+  --login-ink: #0a2a30;
+  --calc: #143f46;
+  --calc-ink: #ffe6cc;
+  --tab-on: #ffe6cc;
+  --tab-on-ink: #0a2a30;
+  --tab-ink: #d5e8e5;
+  --row-on: #143f46;
+  --good: #8fe0b0;
+  --best-ink: #ff9a86;
+  --pin-bg: #1d5a60;
+  --pin-ink: #ffffff;
+  --best: #ff6a55;
+  --best-pin: #0a2a30;
+  --sel: #ffe6cc;
+  --sel-ink: #0a2a30;
+  --ring: #ffffff;
+  --accent: #ff6a55;
+  --accent-ink: #0a2a30;
+  --land: #0d353c;
+  --park: #12484a;
+  --water: #08202a;
+  --road: #1c4c53;
+  --main: #3f7a7d;
+  --me: #ff9a86;
+  --halo: rgba(255, 154, 134, 0.25);
+  --card-bg: #ffe6cc;
+  --card-ink: #0a2a30;
+  --card-line: transparent;
+  --field: #b4cfcb;
+  --bad: #ffb4a6;
+  --r: 22px;
+  --rs: 18px;
+  --rcard: 24px;
+  --rpin: 22px;
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-line;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-panel font-sans text-ink antialiased;
   }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid #1c62d6;
+    outline-offset: 2px;
+  }
+  [data-theme="nacht"] :focus-visible {
+    outline-color: #8ecbff;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply flex min-h-12 items-center justify-center gap-2 rounded-ui bg-accent px-5 font-bold text-accent-ink disabled:opacity-60;
+  }
+  .btn-text {
+    @apply inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4;
+  }
+  .field {
+    @apply h-12 w-full min-w-0 rounded-ui border-2 border-field bg-panel px-3.5 font-semibold text-ink placeholder:font-normal placeholder:text-sub;
+  }
+  .segments {
+    @apply flex rounded-ui bg-soft p-1;
+  }
+  .segment {
+    @apply flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-ui-sm px-1 text-[15px] font-bold text-tab-ink;
+  }
+  .segment-on {
+    @apply bg-tab-on text-tab-on-ink;
+  }
+}
+
+/* Prices on the map. The marker itself has no size; the pin hangs above its position. */
+.pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 11px;
+  transform: translate(-50%, -100%);
+  border: 3px solid var(--pin-bg);
+  border-radius: var(--rpin);
+  background: var(--pin-bg);
+  color: var(--pin-ink);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.28);
+  font: 800 17px var(--font), Arial, sans-serif;
+  white-space: nowrap;
+}
+.pin sup {
+  top: -0.4em;
+  font-size: 0.6em;
+  line-height: 0;
+}
+.pin-closed {
+  opacity: 0.72;
+}
+.pin-selected {
+  border-color: var(--ring);
+  background: var(--sel);
+  color: var(--sel-ink);
+}
+.pin-best {
+  border-color: var(--best);
+  background: var(--best);
+  color: var(--best-pin);
+}
+.pin-best.pin-selected {
+  border-color: var(--ring);
+}
+.pin-marker:focus-visible {
+  outline: none;
+}
+.pin-marker:focus-visible .pin {
+  outline: 3px solid #1c62d6;
+  outline-offset: 2px;
+}
+.pin-center {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  background: var(--me);
+  box-shadow: 0 0 0 12px var(--halo);
+}
+/* Twice, to win over Leaflet's own styles, which load later. */
+.leaflet-container.leaflet-container {
+  background: var(--land);
+  font-family: inherit;
+}
+.leaflet-container .leaflet-bar {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--rs);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.28);
+}
+.leaflet-container .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  line-height: 44px;
+}
+[data-theme="nacht"] .leaflet-tile-pane {
+  filter: invert(1) grayscale(1) sepia(1) hue-rotate(135deg) saturate(1.1) brightness(0.8);
 }

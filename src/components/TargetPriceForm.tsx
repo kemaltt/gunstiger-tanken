@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Bell, BellRing } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { setTargetPrice } from "@/actions/favorites";
+import { formatPrice } from "@/lib/format";
 import { FUELS, type Fuel } from "@/lib/search";
 import { parsePrice } from "@/lib/validation";
 
@@ -21,10 +22,11 @@ interface TargetPriceFormProps {
 }
 
 export function TargetPriceForm({ stationId, target, reached, onChange }: TargetPriceFormProps) {
-  const t = useTranslations('TargetPrice');
+  const t = useTranslations("TargetPrice");
+  const locale = useLocale();
   const [editing, setEditing] = useState(false);
   const [fuel, setFuel] = useState<Fuel>(target?.fuel ?? "diesel");
-  const [price, setPrice] = useState(target?.price.toFixed(3) ?? "");
+  const [price, setPrice] = useState(target ? formatPrice(target.price, locale) : "");
   const [saving, setSaving] = useState(false);
 
   const save = async (next: Target | null) => {
@@ -32,9 +34,10 @@ export function TargetPriceForm({ stationId, target, reached, onChange }: Target
     const ok = await setTargetPrice(stationId, next).catch(() => false);
     setSaving(false);
     if (!ok) {
-      toast.error(t('failed'));
+      toast.error(t("failed"));
       return;
     }
+    if (!next) setPrice("");
     onChange(next);
     setEditing(false);
   };
@@ -45,14 +48,12 @@ export function TargetPriceForm({ stationId, target, reached, onChange }: Target
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className={`flex items-center gap-1.5 text-xs ${
-          reached ? "font-bold text-green-700" : "text-gray-500 hover:text-[#0078BE]"
-        }`}
+        className={`flex min-h-11 items-center gap-2 text-left text-[15px] font-bold ${reached ? "text-good" : "text-sub"}`}
       >
-        <Icon className="h-3.5 w-3.5" />
+        <Icon className="h-[18px] w-[18px] shrink-0" />
         {target
-          ? `${reached ? t('reached') : t('label')}: ${FUELS[target.fuel]} ≤ ${target.price.toFixed(3)} €`
-          : t('set')}
+          ? `${reached ? t("reached") : t("label")}: ${FUELS[target.fuel]} ≤ ${formatPrice(target.price, locale)} €`
+          : t("set")}
       </button>
     );
   }
@@ -62,37 +63,41 @@ export function TargetPriceForm({ stationId, target, reached, onChange }: Target
       onSubmit={(e) => {
         e.preventDefault();
         const value = parsePrice(price);
-        if (value === null) toast.error(t('invalid'));
+        if (value === null) toast.error(t("invalid"));
         else save({ fuel, price: value });
       }}
-      className="space-y-2 text-xs text-gray-700"
+      className="mt-1.5 space-y-2"
     >
+      <div role="group" aria-label={t("fuel")} className="segments">
+        {(Object.keys(FUELS) as Fuel[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={fuel === key}
+            onClick={() => setFuel(key)}
+            className={`segment ${fuel === key ? "segment-on" : ""}`}
+          >
+            {FUELS[key]}
+          </button>
+        ))}
+      </div>
       <div className="flex gap-2">
-        <select
-          aria-label={t('fuel')}
-          value={fuel}
-          onChange={(e) => setFuel(e.target.value as Fuel)}
-          className="min-w-0 flex-1 rounded border border-gray-300 bg-white p-1.5"
-        >
-          {(Object.keys(FUELS) as Fuel[]).map((key) => (
-            <option key={key} value={key}>{FUELS[key]}</option>
-          ))}
-        </select>
         <input
-          aria-label={t('label')}
+          aria-label={t("label")}
           inputMode="decimal"
-          placeholder="1.599"
+          autoFocus
+          placeholder={formatPrice(1.599, locale)}
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          className="w-20 rounded border border-gray-300 p-1.5"
+          className="field flex-1"
         />
+        <button type="submit" disabled={saving} className="btn-primary">{t("save")}</button>
       </div>
-      <div className="flex gap-3">
-        <button type="submit" disabled={saving} className="font-bold text-[#0078BE] disabled:opacity-50">{t('save')}</button>
+      <div className="flex gap-4">
         {target && (
-          <button type="button" disabled={saving} onClick={() => save(null)} className="text-red-600 disabled:opacity-50">{t('remove')}</button>
+          <button type="button" disabled={saving} onClick={() => save(null)} className="btn-text">{t("remove")}</button>
         )}
-        <button type="button" onClick={() => setEditing(false)} className="text-gray-500">{t('cancel')}</button>
+        <button type="button" onClick={() => setEditing(false)} className="btn-text">{t("cancel")}</button>
       </div>
     </form>
   );

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { newVerification } from "@/actions/new-verification";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 
 function VerificationForm() {
   const [error, setError] = useState<string | undefined>();
@@ -42,30 +43,30 @@ function VerificationForm() {
   }, [onSubmit]);
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg ring-1 ring-gray-200 text-center">
-        <h1 className="mb-6 text-2xl font-bold text-[#003050]">{t('title')}</h1>
+    <div className="flex flex-1 items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-ui-card border bg-panel p-6 sm:p-8 text-center">
+        <h1 className="mb-6 text-[28px] font-extrabold leading-tight tracking-tight">{t('title')}</h1>
         
         {!success && !error && (
           <div className="flex justify-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#0078BE] border-t-transparent"></div>
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-transparent"></div>
           </div>
         )}
 
         {success && (
-          <div className="rounded-lg bg-green-50 p-3 text-sm text-green-600">
+          <div className="rounded-ui bg-soft p-3 font-semibold text-good">
             {success}
           </div>
         )}
 
         {error && (
-          <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+          <div className="rounded-ui bg-soft p-3 font-semibold text-bad">
             {error}
           </div>
         )}
         
         <div className="mt-4">
-            <a href="/?login=true" className="text-sm text-[#0078BE] hover:underline">{t('backToLogin')}</a>
+            <Link href="/?login=true" className="btn-text">{t('backToLogin')}</Link>
         </div>
       </div>
     </div>

@@ -38,58 +38,58 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-xl bg-card p-8 shadow-lg ring-1 ring-border">
-        <h1 className="mb-6 text-center text-2xl font-bold">{t('title')}</h1>
+    <div className="flex flex-1 items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-ui-card border bg-panel p-6 sm:p-8">
+        <h1 className="mb-6 text-center text-[28px] font-extrabold leading-tight tracking-tight">{t('title')}</h1>
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">{t('name')}</label>
+            <label className="mb-1 block font-semibold">{t('name')}</label>
             <input
               name="name"
               type="text"
               required
-              className="w-full rounded-lg border bg-background px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="field"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">{t('email')}</label>
+            <label className="mb-1 block font-semibold">{t('email')}</label>
             <input
               name="email"
               type="email"
               required
-              className="w-full rounded-lg border bg-background px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="field"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">{t('password')}</label>
+            <label className="mb-1 block font-semibold">{t('password')}</label>
             <input
               name="password"
               type="password"
               required
               minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
-              className="w-full rounded-lg border bg-background px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="field"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-2 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            className="btn-primary w-full"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? t('loading') : t('submit')}
           </button>
         </form>
 
-        <div className="mt-6 text-center text-sm text-muted-foreground">
+        <div className="mt-6 text-center text-sub">
           {t('alreadyAccount')}{" "}
           <button 
             onClick={() => {
               router.push("/");
               setTimeout(() => openSidebar(), 100);
             }}
-            className="font-medium text-primary hover:underline"
+            className="btn-text text-ink"
           >
             {t('login')}
           </button>

@@ -1,47 +1,57 @@
 "use client";
 
-import { createContext, useContext, useState, useRef, useCallback } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { getFavoriteIds, toggleFavorite } from "@/actions/favorites";
 
 interface FavoritesContextType {
   isFavoritesOpen: boolean;
   openFavorites: () => void;
   closeFavorites: () => void;
-  toggleFavorites: () => void;
-  inputRef: React.RefObject<HTMLInputElement | null>;
+  isFavorite: (stationId: string) => boolean;
+  /** Returns the new state, or null if it could not be saved. */
+  toggle: (stationId: string) => Promise<boolean | null>;
 }
 
 const FavoritesContext = createContext<FavoritesContextType | undefined>(undefined);
 
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
+  const { data: session } = useSession();
+  const userId = session?.user?.id;
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  // Loaded once for all stations, together with the user they belong to.
+  const [saved, setSaved] = useState<{ userId?: string; ids: Set<string> }>({ ids: new Set() });
 
-  const openFavorites = useCallback(() => {
-    setIsFavoritesOpen(true);
-    // Focus input after panel opens
-    setTimeout(() => {
-      inputRef.current?.focus();
-    }, 100);
-  }, []);
+  useEffect(() => {
+    if (!userId) return;
+    getFavoriteIds()
+      .then((ids) => setSaved({ userId, ids: new Set(ids) }))
+      .catch(() => {});
+  }, [userId]);
 
-  const closeFavorites = useCallback(() => {
-    setIsFavoritesOpen(false);
-  }, []);
+  const openFavorites = useCallback(() => setIsFavoritesOpen(true), []);
+  const closeFavorites = useCallback(() => setIsFavoritesOpen(false), []);
 
-  const toggleFavorites = useCallback(() => {
-    setIsFavoritesOpen(prev => {
-      if (!prev) {
-        // Opening - focus input
-        setTimeout(() => {
-          inputRef.current?.focus();
-        }, 100);
-      }
-      return !prev;
+  const isFavorite = useCallback(
+    (stationId: string) => saved.userId !== undefined && saved.userId === userId && saved.ids.has(stationId),
+    [saved, userId]
+  );
+
+  const toggle = useCallback(async (stationId: string) => {
+    const result = await toggleFavorite(stationId).catch(() => null);
+    if (!result?.success) return null;
+    const added = result.isFavorite ?? false;
+    setSaved((current) => {
+      const ids = new Set(current.ids);
+      if (added) ids.add(stationId);
+      else ids.delete(stationId);
+      return { userId, ids };
     });
-  }, []);
+    return added;
+  }, [userId]);
 
   return (
-    <FavoritesContext.Provider value={{ isFavoritesOpen, openFavorites, closeFavorites, toggleFavorites, inputRef }}>
+    <FavoritesContext.Provider value={{ isFavoritesOpen, openFavorites, closeFavorites, isFavorite, toggle }}>
       {children}
     </FavoritesContext.Provider>
   );

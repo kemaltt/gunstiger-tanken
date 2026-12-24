@@ -1,74 +1,45 @@
 "use client";
 
+import { useState } from "react";
 import { Star } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { useSidebar } from "@/contexts/SidebarContext";
-import { useState, useEffect } from "react";
-import { toggleFavorite, isFavorite } from "@/actions/favorites";
-import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { useFavorites } from "@/contexts/FavoritesContext";
+import { useSidebar } from "@/contexts/SidebarContext";
 
-interface FavoriteButtonProps {
-  stationId: string;
-  size?: "sm" | "md";
-  className?: string;
-}
-
-export function FavoriteButton({ stationId, size = "md", className = "" }: FavoriteButtonProps) {
+export function FavoriteButton({ stationId, className = "" }: { stationId: string; className?: string }) {
   const { data: session } = useSession();
   const { openSidebar } = useSidebar();
-  const [favorite, setFavorite] = useState(false);
+  const { isFavorite, toggle } = useFavorites();
   const [loading, setLoading] = useState(false);
-  const t = useTranslations('StationDetail');
-  const tErrors = useTranslations('Errors');
+  const t = useTranslations("StationDetail");
+  const tErrors = useTranslations("Errors");
+  const favorite = isFavorite(stationId);
+  const label = !session ? t("loginToAdd") : favorite ? t("removeFromFavorites") : t("addToFavorites");
 
-  useEffect(() => {
-    if (session) {
-      isFavorite(stationId).then(setFavorite);
-    }
-  }, [session, stationId]);
-
-  const handleFavoriteClick = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
+  const handleClick = async () => {
     if (!session) {
-      // Open login sidebar without URL change
       openSidebar();
       return;
     }
-
     setLoading(true);
-    const result = await toggleFavorite(stationId);
-    
-    if (result.success) {
-      setFavorite(result.isFavorite ?? false);
-      if (result.isFavorite) {
-        toast.success(t('added'));
-      } else {
-        toast.success(t('removed'));
-      }
-    } else {
-      toast.error(tErrors('favoriteFailed'));
-    }
+    const added = await toggle(stationId);
     setLoading(false);
+    if (added === null) toast.error(tErrors("favoriteFailed"));
+    else toast.success(added ? t("added") : t("removed"));
   };
-
-  const iconSize = size === "sm" ? "h-4 w-4" : "h-5 w-5";
-  const buttonPadding = size === "sm" ? "p-2" : "p-3";
 
   return (
     <button
-      onClick={handleFavoriteClick}
+      type="button"
+      onClick={handleClick}
       disabled={loading}
-      className={`rounded-full ${
-        favorite 
-          ? "bg-yellow-400 text-white hover:bg-yellow-500" 
-          : "bg-[#4FA6E0] text-white hover:bg-[#0078BE]"
-      } transition-colors ${buttonPadding} ${className} ${loading ? "opacity-50" : ""}`}
-      title={session ? (favorite ? t('removeFromFavorites') : t('addToFavorites')) : t('loginToAdd')}
+      aria-label={label}
+      title={label}
+      className={`flex h-12 w-12 shrink-0 items-center justify-center disabled:opacity-50 ${className}`}
     >
-      <Star className={`${iconSize} ${favorite ? "fill-current" : ""}`} />
+      <Star className={`h-6 w-6 ${favorite ? "fill-current" : ""}`} />
     </button>
   );
 }

@@ -1,56 +1,90 @@
-import { useTranslations } from "next-intl";
-import { FavoriteButton } from "./FavoriteButton";
-import MapWrapper from "./MapWrapper";
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { LitersSlider } from "@/components/LitersSlider";
+import { Price } from "@/components/Price";
+import { useSettings } from "@/contexts/SettingsContext";
 import { Link } from "@/i18n/routing";
-import { centsFromAverage, TANK_LITERS, type Comparison } from "@/lib/comparison";
+import { centsFromAverage, type Comparison } from "@/lib/comparison";
+import { formatAmount, formatPrice, formatTenth } from "@/lib/format";
 import { FUELS, searchHref, type Fuel, type Search } from "@/lib/search";
 import type { TankerKoenigStation } from "@/lib/tankerkoenig";
 
 interface StationListProps {
   stations: TankerKoenigStation[];
-  center: [number, number];
   comparison: Comparison | null;
+  cheapest: number | null;
   search: Search;
+  selectedId: string | undefined;
+  onSelect: (id: string) => void;
 }
 
-function Price({ value }: { value: number }) {
-  // German pumps show the third decimal raised; format first to avoid float errors.
-  const text = value.toFixed(3);
+function Savings({ comparison, cheapest, fuel }: { comparison: Comparison | null; cheapest: number; fuel: Fuel }) {
+  const t = useTranslations("Comparison");
+  const tResults = useTranslations("Results");
+  const locale = useLocale();
+  const { liters } = useSettings();
+  const savings = comparison ? (comparison.average - comparison.cheapest) * liters : 0;
+
   return (
-    <div className="flex items-start">
-      <span className="text-3xl font-bold leading-none sm:text-4xl">{text.slice(0, -1)}</span>
-      <span className="mt-1 text-xl font-bold leading-none">{text.slice(-1)}</span>
+    <div className="mt-3 rounded-ui bg-calc px-4 pb-1.5 pt-3.5 text-calc-ink">
+      <p className="text-[19px] font-extrabold leading-tight">
+        {savings >= 0.1
+          ? t("savings", { liters, amount: formatAmount(savings, locale) })
+          : tResults("costFrom", { liters, amount: formatAmount(cheapest * liters, locale) })}
+      </p>
+      <p className="mt-0.5 text-sm">
+        {comparison
+          ? t("summary", {
+              average: formatPrice(comparison.average, locale),
+              cheapest: formatPrice(comparison.cheapest, locale),
+            })
+          : tResults("cheapestLine", { fuel: FUELS[fuel], price: formatPrice(cheapest, locale) })}
+      </p>
+      <LitersSlider />
     </div>
   );
 }
 
-function Difference({ cents }: { cents: number }) {
-  const t = useTranslations('Comparison');
-  if (Math.abs(cents) < 0.5) {
-    return <div className="mt-1 text-center text-xs text-gray-500">{t('average')}</div>;
-  }
-  const below = cents < 0;
+function Note({ station, comparison }: { station: TankerKoenigStation; comparison: Comparison | null }) {
+  const t = useTranslations("Comparison");
+  const tList = useTranslations("StationList");
+  const locale = useLocale();
+
+  if (!station.isOpen) return <span className="text-sub">{tList("closed")}</span>;
+  if (station.price === null || !comparison) return <span className="text-sub">{tList("open")}</span>;
+
+  const cents = centsFromAverage(station.price, comparison.average);
+  if (Math.abs(cents) < 0.5) return <span className="text-sub">{t("average")}</span>;
   return (
-    <div className={`mt-1 text-center text-xs font-bold ${below ? "text-green-700" : "text-red-700"}`}>
-      {below ? "▼" : "▲"} {t(below ? 'below' : 'above', { cents: Math.abs(cents).toFixed(1) })}
-    </div>
+    <span className={cents < 0 ? "text-good" : "text-sub"}>
+      {cents < 0 ? "▼" : "▲"}{" "}
+      {t(cents < 0 ? "below" : "above", { cents: formatTenth(Math.abs(cents), locale) })}
+    </span>
   );
 }
 
-export function StationList({ stations, center, comparison, search }: StationListProps) {
-  const t = useTranslations('StationList');
-  const tInfo = useTranslations('StationInfo');
-  const tCompare = useTranslations('Comparison');
+export function StationList({ stations, comparison, cheapest, search, selectedId, onSelect }: StationListProps) {
+  const t = useTranslations("StationList");
+  const tInfo = useTranslations("StationInfo");
+  const locale = useLocale();
 
-  const savings = comparison && (comparison.average - comparison.cheapest) * TANK_LITERS;
+  // On large screens the first click shows the station on the map, the second one its details.
+  const handleClick = (e: React.MouseEvent, id: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || id === selectedId) return;
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    e.preventDefault();
+    onSelect(id);
+  };
 
-  const toggle = (href: string, label: string, active: boolean) => (
+  const sort = (key: Search["sort"], label: string) => (
     <Link
-      href={href}
+      href={searchHref({ ...search, sort: key })}
       scroll={false}
-      aria-current={active ? "true" : undefined}
-      className={`rounded-full px-3 py-1 text-sm font-medium ${
-        active ? "bg-white text-[#003050]" : "bg-white/10 text-white hover:bg-white/20"
+      aria-current={search.sort === key ? "true" : undefined}
+      className={`flex min-h-11 items-center pr-3 font-bold underline-offset-[6px] ${
+        search.sort === key ? "underline decoration-2" : ""
       }`}
     >
       {label}
@@ -58,99 +92,86 @@ export function StationList({ stations, center, comparison, search }: StationLis
   );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 pb-20">
-      {/* Results Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white/10 px-4 py-3 backdrop-blur-sm">
-        <h2 className="text-lg font-semibold text-white">
-          {stations.length === 1 ? t('oneFound') : t('found', {count: stations.length})}
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {toggle(searchHref({ ...search, sort: "price" }), tInfo('sortPrice'), search.sort === "price")}
-          {toggle(searchHref({ ...search, sort: "dist" }), tInfo('sortDistance'), search.sort === "dist")}
-          {toggle(searchHref({ ...search, open: !search.open }), tInfo('onlyOpen'), search.open)}
-          {toggle(searchHref({ ...search, view: search.view === "map" ? "list" : "map" }), tInfo('map'), search.view === "map")}
-        </div>
-        {comparison && savings !== null && (
-          <p className="w-full text-sm text-white/90">
-            {tCompare('summary', {
-              fuel: FUELS[search.type],
-              average: comparison.average.toFixed(3),
-              cheapest: comparison.cheapest.toFixed(3),
-            })}
-            {savings >= 0.1 && (
-              <>{" "}<strong>{tCompare('savings', { liters: TANK_LITERS, amount: savings.toFixed(2) })}</strong></>
-            )}
-          </p>
-        )}
+    <>
+      <h1 className="text-[28px] font-extrabold leading-tight tracking-tight">
+        {stations.length === 1 ? t("oneFound") : t("found", { count: stations.length })}
+      </h1>
+
+      <div className="segments mt-4">
+        {(Object.keys(FUELS) as Fuel[]).map((fuel) => (
+          <Link
+            key={fuel}
+            href={searchHref({ ...search, type: fuel })}
+            scroll={false}
+            aria-current={fuel === search.type ? "true" : undefined}
+            className={`segment ${fuel === search.type ? "segment-on" : ""}`}
+          >
+            {FUELS[fuel]}
+          </Link>
+        ))}
       </div>
 
-      {stations.length === 0 && (
-        <p className="py-10 text-center text-xl text-white">{t('noStations')}</p>
-      )}
+      {cheapest !== null && <Savings comparison={comparison} cheapest={cheapest} fuel={search.type} />}
 
-      {search.view === "map" && stations.length > 0 && (
-        <div className="h-[60vh] overflow-hidden rounded-lg">
-          <MapWrapper stations={stations} center={center} zoom={13} />
-        </div>
-      )}
-
-      {search.view === "list" && stations.map((station) => (
-        <div
-          key={station.id}
-          className="relative flex items-stretch overflow-hidden rounded-lg bg-white shadow-md transition-transform hover:scale-[1.01]"
+      <div className="mb-1 mt-2 flex items-center">
+        {sort("price", tInfo("sortPrice"))}
+        {sort("dist", tInfo("sortDistance"))}
+        <Link
+          href={searchHref({ ...search, open: !search.open })}
+          scroll={false}
+          aria-current={search.open ? "true" : undefined}
+          className={`ml-auto flex min-h-11 items-center rounded-ui px-3.5 font-bold ${
+            search.open ? "bg-sel text-sel-ink" : "bg-soft"
+          }`}
         >
-          <Link
-            href={searchHref(search, station.id)}
-            scroll={false}
-            prefetch={false}
-            className="flex min-w-0 flex-1 items-stretch"
-          >
-            {/* Price Section */}
-            <div className="flex w-28 shrink-0 flex-col items-center justify-center bg-gray-50 p-3 sm:w-32 text-[#003050]">
-              {station.price === null ? (
-                <span className="text-center text-sm text-gray-500">{tInfo('noPrice')}</span>
-              ) : (
-                <Price value={station.price} />
-              )}
-              <div className="mt-1 text-xs text-gray-500">{FUELS[search.type]}</div>
-              {comparison && station.isOpen && station.price !== null && (
-                <Difference cents={centsFromAverage(station.price, comparison.average)} />
-              )}
-            </div>
+          {tInfo("onlyOpen")}
+        </Link>
+      </div>
 
-            {/* Info Section */}
-            <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:p-4">
-              <h3 className="text-xl font-bold text-[#003050]">{station.brand || station.name}</h3>
-              <div className="text-sm text-gray-600">
-                {station.street} {station.houseNumber}
-              </div>
-              <div className="text-sm text-gray-600">
-                {station.postCode} {station.place}
-              </div>
-              <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-gray-500">
-                <span className={`font-bold ${station.isOpen ? "text-green-600" : "text-red-600"}`}>
-                  {station.isOpen ? t('open') : t('closed')}
+      {stations.length === 0 && <p className="py-10 text-center text-lg text-sub">{t("noStations")}</p>}
+
+      <ul>
+        {stations.map((station) => {
+          const selected = station.id === selectedId;
+          return (
+            <li
+              key={station.id}
+              className={`-mx-3 flex items-center rounded-ui ${selected ? "lg:bg-row-on" : ""}`}
+            >
+              <Link
+                href={searchHref(search, station.id)}
+                prefetch={false}
+                onClick={(e) => handleClick(e, station.id)}
+                className="flex min-h-[68px] min-w-0 flex-1 items-center gap-3 py-2 pl-3 pr-1"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-lg font-bold">{station.brand || station.name}</span>
+                  <span className="block truncate text-[15px] text-sub">
+                    {formatTenth(station.dist, locale)} km · {station.street} {station.houseNumber}
+                  </span>
                 </span>
-                {(Object.keys(FUELS) as Fuel[])
-                  .filter((fuel) => fuel !== search.type && station[fuel] !== null)
-                  .map((fuel) => (
-                    <span key={fuel}>{FUELS[fuel]} {station[fuel]!.toFixed(3)}</span>
-                  ))}
-              </div>
-            </div>
-
-            {/* Distance Section */}
-            <div className="flex w-14 shrink-0 flex-col items-center justify-center text-sm sm:w-20 sm:text-base text-[#003050]">
-              <div className="font-bold">{station.dist.toFixed(1)} km</div>
-            </div>
-          </Link>
-
-          {/* Favorite Button */}
-          <div className="flex items-center pr-3 pl-1 sm:pr-4">
-            <FavoriteButton stationId={station.id} size="sm" />
-          </div>
-        </div>
-      ))}
-    </div>
+                <span className="shrink-0 text-right">
+                  <span
+                    className={`block text-[25px] font-extrabold leading-tight ${
+                      station.isOpen && station.price !== null && station.price === cheapest ? "text-best-ink" : ""
+                    }`}
+                  >
+                    {station.price === null ? (
+                      <span className="text-base font-semibold text-sub">{tInfo("noPrice")}</span>
+                    ) : (
+                      <Price value={station.price} />
+                    )}
+                  </span>
+                  <span className="block text-sm font-semibold">
+                    <Note station={station} comparison={comparison} />
+                  </span>
+                </span>
+              </Link>
+              <FavoriteButton stationId={station.id} />
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

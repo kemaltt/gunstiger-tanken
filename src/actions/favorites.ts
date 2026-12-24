@@ -76,28 +76,16 @@ export async function toggleFavorite(stationId: string) {
   }
 }
 
-export async function isFavorite(stationId: string) {
-  try {
-    const session = await auth();
-    
-    if (!session?.user?.id) {
-      return false;
-    }
+/** Station ids of the user's favorites. */
+export async function getFavoriteIds(): Promise<string[]> {
+  const session = await auth();
+  if (!session?.user?.id) return [];
 
-    const favorite = await prisma.favorite.findUnique({
-      where: {
-        userId_stationId: {
-          userId: session.user.id,
-          stationId: stationId,
-        },
-      },
-    });
-
-    return !!favorite;
-  } catch (error) {
-    console.error("Error checking favorite:", error);
-    return false;
-  }
+  const favorites = await prisma.favorite.findMany({
+    where: { userId: session.user.id },
+    select: { stationId: true },
+  });
+  return favorites.map((favorite) => favorite.stationId);
 }
 
 export async function getFavorites() {

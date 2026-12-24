@@ -2,8 +2,5 @@
 
 import dynamic from "next/dynamic";
 
-const Map = dynamic(() => import("./Map"), { ssr: false });
-
-export default function MapWrapper(props: any) {
-  return <Map {...props} />;
-}
+// Leaflet needs the browser.
+export const StationsMap = dynamic(() => import("./Map"), { ssr: false });

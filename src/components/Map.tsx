@@ -1,62 +1,139 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useEffect } from "react";
+import "leaflet/dist/leaflet.css";
+import { useLocale } from "next-intl";
+import { useEffect, useMemo } from "react";
+import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { formatPrice } from "@/lib/format";
 
-// Fix for default marker icons in Leaflet with Next.js
-const iconUrl = "https://unpkg.com/leaflet@1.9.3/dist/images/marker-icon.png";
-const iconRetinaUrl = "https://unpkg.com/leaflet@1.9.3/dist/images/marker-icon-2x.png";
-const shadowUrl = "https://unpkg.com/leaflet@1.9.3/dist/images/marker-shadow.png";
-
-const DefaultIcon = L.icon({
-  iconUrl,
-  iconRetinaUrl,
-  shadowUrl,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
-
-L.Marker.prototype.options.icon = DefaultIcon;
-
-interface Station {
+export interface MapStation {
   id: string;
   name: string;
   brand: string;
   lat: number;
   lng: number;
   price: number | null;
-  street: string;
-  place: string;
+  isOpen: boolean;
 }
 
 interface MapProps {
-  stations: Station[];
-  center?: [number, number];
-  zoom?: number;
+  stations: MapStation[];
+  center: [number, number] | null;
+  cheapest: number | null;
+  selectedId: string | undefined;
+  onSelect: (id: string) => void;
 }
 
-export default function Map({ stations, center = [51.1657, 10.4515], zoom = 6 }: MapProps) {
+const GERMANY: [number, number] = [51.1657, 10.4515];
+
+const CENTER_ICON = L.divIcon({
+  className: "",
+  iconSize: [0, 0],
+  html: '<span class="pin-center"></span>',
+});
+
+function StationPin({
+  station,
+  best,
+  selected,
+  onSelect,
+}: {
+  station: MapStation;
+  best: boolean;
+  selected: boolean;
+  onSelect: (id: string) => void;
+}) {
+  const locale = useLocale();
+  const price = station.price === null ? null : formatPrice(station.price, locale);
+
+  const icon = useMemo(() => {
+    const classes = ["pin", best && "pin-best", selected && "pin-selected", !station.isOpen && "pin-closed"];
+    return L.divIcon({
+      className: "pin-marker",
+      iconSize: [0, 0],
+      // Contains formatted numbers only, never text from the API.
+      html: `<span class="${classes.filter(Boolean).join(" ")}">${
+        price ? `${price.slice(0, -1)}<sup>${price.slice(-1)}</sup>` : "–"
+      }</span>`,
+    });
+  }, [price, best, selected, station.isOpen]);
+
   return (
-    <MapContainer center={center} zoom={zoom} scrollWheelZoom={true} className="h-full w-full rounded-xl z-0">
+    <Marker
+      position={[station.lat, station.lng]}
+      icon={icon}
+      title={`${station.brand || station.name}${price ? `, ${price} €` : ""}`}
+      zIndexOffset={selected ? 20_000 : best ? 10_000 : 0}
+      eventHandlers={{ click: () => onSelect(station.id) }}
+    />
+  );
+}
+
+/** Shows all stations, also after the map was hidden or resized. */
+function FitStations({ stations, center }: Pick<MapProps, "stations" | "center">) {
+  const map = useMap();
+  const key = `${center}|${stations.map((s) => s.id).sort().join()}`;
+
+  useEffect(() => {
+    let fitted = false;
+    const fit = () => {
+      map.invalidateSize();
+      const size = map.getSize();
+      if (fitted || size.x === 0) return;
+      fitted = true;
+      const points: [number, number][] = stations.map((s) => [s.lat, s.lng]);
+      if (center) points.push(center);
+      if (points.length === 0) return;
+      map.fitBounds(points, {
+        // Room for the pins above their positions and for the station card below.
+        paddingTopLeft: [36, 70],
+        paddingBottomRight: [36, size.y <= 500 ? 30 : size.x < 640 ? 260 : 170],
+        maxZoom: 15,
+        animate: false,
+      });
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key stands for stations and center
+  }, [map, key]);
+
+  return null;
+}
+
+function ShowSelected({ station }: { station: MapStation | undefined }) {
+  const map = useMap();
+  const lat = station?.lat;
+  const lng = station?.lng;
+
+  useEffect(() => {
+    if (lat === undefined || lng === undefined || map.getSize().x === 0) return;
+    map.panInside([lat, lng], { paddingTopLeft: [60, 80], paddingBottomRight: [60, 180] });
+  }, [map, lat, lng]);
+
+  return null;
+}
+
+export default function Map({ stations, center, cheapest, selectedId, onSelect }: MapProps) {
+  return (
+    <MapContainer center={center ?? GERMANY} zoom={center ? 13 : 6} zoomSnap={0.5} className="absolute inset-0">
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
+      {center && <Marker position={center} icon={CENTER_ICON} interactive={false} keyboard={false} />}
       {stations.map((station) => (
-        <Marker key={station.id} position={[station.lat, station.lng]}>
-          <Popup>
-            <div className="p-1">
-              <h3 className="font-bold">{station.brand} - {station.name}</h3>
-              <p className="text-sm">{station.street}, {station.place}</p>
-              <p className="mt-2 font-bold text-primary text-lg">{station.price ? `${station.price.toFixed(3)} €` : "–"}</p>
-            </div>
-          </Popup>
-        </Marker>
+        <StationPin
+          key={station.id}
+          station={station}
+          best={station.isOpen && station.price !== null && station.price === cheapest}
+          selected={station.id === selectedId}
+          onSelect={onSelect}
+        />
       ))}
+      <FitStations stations={stations} center={center} />
+      <ShowSelected station={stations.find((s) => s.id === selectedId)} />
     </MapContainer>
   );
 }

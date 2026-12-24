@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { getReachedTargets } from "@/actions/favorites";
+import { formatPrice } from "@/lib/format";
 import { FUELS } from "@/lib/search";
 
 const CHECK_INTERVAL_MS = 30 * 60 * 1000;
@@ -16,6 +17,7 @@ const CHECK_INTERVAL_MS = 30 * 60 * 1000;
 export function TargetPriceNotifier() {
   const { data: session } = useSession();
   const t = useTranslations('TargetPrice');
+  const locale = useLocale();
   const userId = session?.user?.id;
 
   useEffect(() => {
@@ -28,13 +30,13 @@ export function TargetPriceNotifier() {
       .then((targets) => {
         for (const target of targets) {
           toast.success(t('reached'), {
-            description: `${target.name}: ${FUELS[target.fuel]} ${target.price.toFixed(3)} €`,
+            description: `${target.name}: ${FUELS[target.fuel]} ${formatPrice(target.price, locale)} €`,
             duration: 10_000,
           });
         }
       })
       .catch(() => {});
-  }, [userId, t]);
+  }, [userId, t, locale]);
 
   return null;
 }

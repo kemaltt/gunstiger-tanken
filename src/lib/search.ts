@@ -1,5 +1,7 @@
-export const FUELS = { diesel: "Diesel", e10: "Super E10", e5: "Super E5" } as const;
+export const FUELS = { diesel: "Diesel", e5: "Super E5", e10: "Super E10" } as const;
 export type Fuel = keyof typeof FUELS;
+
+export const RADII = [1, 2, 5, 10, 15, 20, 25];
 
 export interface Search {
   q?: string;
@@ -9,6 +11,7 @@ export interface Search {
   r: number;
   sort: "price" | "dist";
   open: boolean;
+  /** What phones show; larger screens always show both. */
   view: "list" | "map";
 }
 
@@ -29,7 +32,7 @@ export function parseSearch(params: RawParams): Search {
     lat: hasPosition ? lat : undefined,
     lng: hasPosition ? lng : undefined,
     type: Object.hasOwn(FUELS, type) ? (type as Fuel) : "diesel",
-    r: parseInt(get("r") ?? "") || 5,
+    r: RADII.find((km) => String(km) === get("r")) ?? 5,
     sort: get("sort") === "dist" ? "dist" : "price",
     open: get("open") === "1",
     view: get("view") === "map" ? "map" : "list",

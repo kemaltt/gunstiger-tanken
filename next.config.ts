@@ -10,7 +10,7 @@ const contentSecurityPolicy = [
   // Next.js injects inline bootstrap scripts; avoiding 'unsafe-inline' needs per-request nonces.
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com",
+  "img-src 'self' data: blob: https://*.tile.openstreetmap.org",
   "font-src 'self' data:",
   `connect-src 'self'${isDev ? " ws:" : ""}`,
   "object-src 'none'",

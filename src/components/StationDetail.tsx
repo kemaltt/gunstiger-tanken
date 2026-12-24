@@ -1,120 +1,100 @@
-import { X } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ComplaintForm } from "@/components/ComplaintForm";
-import { FavoriteButtonFull } from "@/components/FavoriteButtonFull";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { NavigationDropdown } from "@/components/NavigationDropdown";
+import { Price } from "@/components/Price";
 import { PriceHistory } from "@/components/PriceHistory";
-import { StationMap } from "@/components/StationMap";
+import { TankCost } from "@/components/TankCost";
 import { Link } from "@/i18n/routing";
+import { formatTenth } from "@/lib/format";
 import type { PricePeriod } from "@/lib/price-history";
 import { FUELS, searchHref, type Fuel, type Search } from "@/lib/search";
 import type { StationDetails } from "@/lib/tankerkoenig";
 
 interface StationDetailProps {
   station: StationDetails;
+  /** Distance in km, if the station belongs to the results. */
+  dist: number | undefined;
   history: PricePeriod[];
   search: Search;
 }
 
-export async function StationDetail({ station, history, search }: StationDetailProps) {
-  const t = await getTranslations('StationDetail');
-  const tInfo = await getTranslations('StationInfo');
+export async function StationDetail({ station, dist, history, search }: StationDetailProps) {
+  const t = await getTranslations("StationDetail");
+  const tInfo = await getTranslations("StationInfo");
+  const tResults = await getTranslations("Results");
+  const locale = await getLocale();
+  const price = station[search.type];
+  const heading = "mb-1.5 mt-6 text-[19px] font-extrabold";
 
   return (
-    <div className="mx-auto max-w-4xl overflow-hidden rounded-xl bg-white shadow-2xl">
-      {/* Header */}
-      <div className="relative flex items-center justify-between bg-[#0078BE] p-4 text-white">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-2xl font-bold">{station.brand || station.name}</h2>
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${station.isOpen ? "bg-green-600" : "bg-red-600"}`}>
-            {station.isOpen ? tInfo('open') : tInfo('closed')}
-          </span>
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{station.brand || station.name}</h1>
+          <p className="mb-3.5 mt-1.5 text-sub">
+            {station.street} {station.houseNumber}, {station.postCode} {station.place}
+            <br />
+            <strong className="text-ink">{station.isOpen ? tInfo("open") : tInfo("closed")}</strong>
+            {dist !== undefined && `, ${tResults("distance", { km: formatTenth(dist, locale) })}`}
+          </p>
         </div>
-        <Link
-          href={searchHref(search)}
-          scroll={false}
-          aria-label={tInfo('close')}
-          className="rounded-full p-1 hover:bg-white/20"
-        >
-          <X className="h-6 w-6" />
-        </Link>
+        <FavoriteButton stationId={station.id} className="rounded-ui bg-soft" />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
-        {/* Info Column */}
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-xl font-bold text-[#003050]">{t('address')}</h3>
-            <p className="text-lg text-gray-700">
-              {station.street} {station.houseNumber}
-            </p>
-            <p className="text-lg font-bold text-[#003050]">
-              {station.postCode} {station.place}
-            </p>
-          </div>
-
-          <div>
-            <h3 className="mb-2 text-xl font-bold text-[#003050]">{t('openingHours')}</h3>
-            <div className="space-y-1 text-gray-700">
-              {station.wholeDay ? (
-                <p>{tInfo('wholeDay')}</p>
-              ) : station.openingTimes.length > 0 ? (
-                station.openingTimes.map((time, index) => (
-                  <div key={index} className="flex justify-between gap-4">
-                    <span>{time.text}</span>
-                    <span>{time.start.slice(0, 5)}-{time.end.slice(0, 5)}</span>
-                  </div>
-                ))
-              ) : (
-                <p>{tInfo('noOpeningTimes')}</p>
-              )}
-            </div>
-            {station.overrides.length > 0 && (
-              <div className="mt-3 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-800">
-                <p className="font-bold">{tInfo('overrides')}</p>
-                <ul>
-                  {station.overrides.map((override) => (
-                    <li key={override}>{override}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          <FavoriteButtonFull stationId={station.id} />
-
-          <NavigationDropdown lat={station.lat} lng={station.lng} />
-
-          <ComplaintForm stationId={station.id} />
-        </div>
-
-        {/* Map Column */}
-        <div className="h-64 overflow-hidden rounded-lg md:h-full">
-          <StationMap station={{ ...station, price: station[search.type] }} />
-        </div>
+      <div className="flex gap-2">
+        {(Object.keys(FUELS) as Fuel[]).map((fuel) => (
+          <Link
+            key={fuel}
+            href={searchHref({ ...search, type: fuel }, station.id)}
+            scroll={false}
+            aria-current={fuel === search.type ? "true" : undefined}
+            className={`min-w-0 flex-1 rounded-ui px-1 py-2.5 text-center ${
+              fuel === search.type ? "bg-sel text-sel-ink" : "bg-soft"
+            }`}
+          >
+            <span className="block text-sm font-semibold">{FUELS[fuel]}</span>
+            <span className="block text-[25px] font-extrabold leading-tight">
+              <Price value={station[fuel]} />
+            </span>
+          </Link>
+        ))}
       </div>
 
-      <PriceHistory history={history} initialFuel={search.type} />
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        {price === null ? <span className="text-sub">{tInfo("noPrice")}</span> : <TankCost price={price} />}
+        <NavigationDropdown lat={station.lat} lng={station.lng} />
+      </div>
 
-      {/* Prices Section */}
-      <div className="bg-[#003050] p-6 text-white">
-        <h3 className="mb-6 text-xl font-bold">{t('currentPrices')}</h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {(Object.keys(FUELS) as Fuel[]).map((fuel) => (
-            <div key={fuel} className="flex items-center justify-between rounded-lg bg-white/10 p-4 backdrop-blur-sm">
-              <div>
-                <div className="text-lg font-bold">{FUELS[fuel]}</div>
-                <div className="text-xs text-gray-300">{t('priceSource')}</div>
-              </div>
-              {station[fuel] === null ? (
-                <div className="text-sm text-gray-300">{tInfo('noPrice')}</div>
-              ) : (
-                <div className="text-2xl font-mono font-bold">{station[fuel].toFixed(3)} €</div>
-              )}
+      <PriceHistory key={search.type} history={history} fuel={search.type} />
+
+      <h2 className={heading}>{t("openingHours")}</h2>
+      {station.wholeDay ? (
+        <p>{tInfo("wholeDay")}</p>
+      ) : station.openingTimes.length > 0 ? (
+        <dl>
+          {station.openingTimes.map((time, index) => (
+            <div key={index} className="flex justify-between gap-4 border-b py-1.5">
+              <dt>{time.text}</dt>
+              <dd className="whitespace-nowrap font-semibold">{time.start.slice(0, 5)}–{time.end.slice(0, 5)}</dd>
             </div>
           ))}
+        </dl>
+      ) : (
+        <p>{tInfo("noOpeningTimes")}</p>
+      )}
+      {station.overrides.length > 0 && (
+        <div className="mt-2.5 rounded-ui bg-soft px-3.5 py-2.5">
+          <p className="font-bold">{tInfo("overrides")}</p>
+          <ul>
+            {station.overrides.map((override) => (
+              <li key={override}>{override}</li>
+            ))}
+          </ul>
         </div>
-      </div>
-    </div>
+      )}
+
+      <ComplaintForm stationId={station.id} />
+    </>
   );
 }

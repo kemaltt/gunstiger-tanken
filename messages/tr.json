@@ -9,11 +9,7 @@
     "favorites": "Favoriler",
     "login": "Giriş Yap",
     "register": "Kayıt Ol",
-    "features": {
-        "stations": "İstasyon",
-        "live": "Fiyat Güncellemeleri",
-        "free": "Kullanım"
-    }
+    "nearby": "Yakınındaki en ucuz fiyatlar"
   },
   "StationList": {
     "found": "{count} istasyon bulundu",
@@ -23,27 +19,24 @@
     "closed": "Kapalı"
   },
   "Sidebar": {
-      "home": "Ana Sayfa",
-      "favorites": "Favoriler",
-      "statistics": "İstatistikler",
-      "deals": "Fırsatlar",
-      "account": "Hesap Ayarları",
-      "logout": "Çıkış Yap",
-      "login": "Giriş Yap",
-      "email": "E-posta",
-      "password": "Şifre",
-      "noAccount": "Hesabın yok mu?",
-      "register": "Kayıt Ol",
-      "loggingIn": "Giriş yapılıyor...",
-      "keepLoggedIn": "Beni hatırla",
-      "forgotPassword": "Şifremi unuttum?"
+    "logout": "Çıkış Yap",
+    "login": "Giriş Yap",
+    "email": "E-posta",
+    "password": "Şifre",
+    "noAccount": "Hesabın yok mu?",
+    "register": "Kayıt Ol",
+    "loggingIn": "Giriş yapılıyor...",
+    "keepLoggedIn": "Beni hatırla",
+    "forgotPassword": "Şifremi unuttum?",
+    "title": "Hesabım",
+    "showPassword": "Şifreyi göster"
   },
   "Auth": {
-      "loginError": "Geçersiz e-posta veya şifre",
-      "verifyEmail": "Lütfen e-posta adresinizi doğrulayın",
-      "resend": "Tekrar gönder",
-      "sent": "Gönderildi!",
-      "logoutSuccess": "Başarıyla çıkış yapıldı"
+    "loginError": "Geçersiz e-posta veya şifre",
+    "verifyEmail": "Lütfen e-posta adresinizi doğrulayın",
+    "resend": "Tekrar gönder",
+    "sent": "Gönderildi!",
+    "logoutSuccess": "Başarıyla çıkış yapıldı"
   },
   "FavoritesPanel": {
     "title": "Favoriler",
@@ -73,34 +66,31 @@
     "loading": "Kayıt olunuyor..."
   },
   "ForgotPassword": {
-      "title": "Şifremi Unuttum",
-      "emailRequired": "Lütfen e-posta adresinizi girin.",
-      "success": "Bu adrese ait bir hesap varsa şifre sıfırlama e-postası gönderildi.",
-      "error": "Bir şeyler ters gitti.",
-      "emailLabel": "E-posta",
-      "submit": "Sıfırlama Bağlantısı Gönder"
+    "title": "Şifremi Unuttum",
+    "emailRequired": "Lütfen e-posta adresinizi girin.",
+    "success": "Bu adrese ait bir hesap varsa şifre sıfırlama e-postası gönderildi.",
+    "error": "Bir şeyler ters gitti.",
+    "emailLabel": "E-posta",
+    "submit": "Sıfırlama Bağlantısı Gönder"
   },
   "ResetPassword": {
-      "title": "Yeni Şifre Belirle",
-      "passwordRequired": "Lütfen yeni bir şifre girin.",
-      "success": "Şifre başarıyla güncellendi!",
-      "error": "Bir şeyler ters gitti.",
-      "passwordLabel": "Yeni Şifre",
-      "submit": "Şifreyi Değiştir"
+    "title": "Yeni Şifre Belirle",
+    "passwordRequired": "Lütfen yeni bir şifre girin.",
+    "success": "Şifre başarıyla güncellendi!",
+    "error": "Bir şeyler ters gitti.",
+    "passwordLabel": "Yeni Şifre",
+    "submit": "Şifreyi Değiştir"
   },
   "NewVerification": {
-      "title": "E-posta Doğrulama",
-      "loading": "Doğrulanıyor...",
-      "success": "E-posta başarıyla doğrulandı!",
-      "error": "Doğrulama başarısız!",
-      "backToLogin": "Girişe Dön",
-      "invalidToken": "Geçersiz Token"
+    "title": "E-posta Doğrulama",
+    "loading": "Doğrulanıyor...",
+    "success": "E-posta başarıyla doğrulandı!",
+    "error": "Doğrulama başarısız!",
+    "backToLogin": "Girişe Dön",
+    "invalidToken": "Geçersiz Token"
   },
   "StationDetail": {
-    "address": "Adres",
     "openingHours": "Çalışma Saatleri",
-    "currentPrices": "Güncel Fiyatlar",
-    "priceSource": "MTS-K Fiyatı",
     "startRoute": "Rota Oluştur",
     "addToFavorites": "Favorilere Ekle",
     "removeFromFavorites": "Favorilerden Çıkar",
@@ -126,7 +116,6 @@
     "sortPrice": "Fiyat",
     "sortDistance": "Mesafe",
     "onlyOpen": "Şu an açık",
-    "map": "Harita",
     "unavailable": "Fiyatlara şu anda ulaşılamıyor. Lütfen daha sonra tekrar deneyin."
   },
   "Complaint": {
@@ -159,8 +148,8 @@
     "geodata": "Harita verileri:"
   },
   "Comparison": {
-    "summary": "Bu bölgede {fuel}: ortalama {average} €, en ucuz {cheapest} €.",
-    "savings": "{liters} litrede {amount} € kadar tasarruf.",
+    "summary": "Ortalama {average} €, en ucuz fiyat {cheapest} €",
+    "savings": "{liters} litrede {amount} € kadar tasarruf",
     "below": "ort. {cents} ct altında",
     "above": "ort. {cents} ct üstünde",
     "average": "ortalama"
@@ -183,5 +172,36 @@
     "cancel": "Vazgeç",
     "invalid": "Lütfen geçerli bir fiyat girin, ör. 1,599.",
     "failed": "Hedef fiyat kaydedilemedi."
+  },
+  "Settings": {
+    "title": "Ayarlar",
+    "close": "Ayarları kapat",
+    "design": "Tasarım",
+    "themes": {
+      "karte": "Harita",
+      "autobahn": "Otoyol",
+      "nacht": "Gece istasyonu"
+    },
+    "themeInfo": {
+      "karte": "Aydınlık ve sade",
+      "autobahn": "Otoyol tabelası gibi mavi",
+      "nacht": "Koyu, gece göz yormaz"
+    },
+    "liters": "Depo miktarım",
+    "litersValue": "{count} litre",
+    "litersLabel": "Litre olarak depo miktarı",
+    "language": "Dil"
+  },
+  "Results": {
+    "back": "Listeye dön",
+    "details": "Ayrıntılar",
+    "list": "Liste",
+    "map": "Harita",
+    "costs": "{liters} litrenin tutarı",
+    "costFrom": "{liters} litre {amount} €’dan başlıyor",
+    "cheapestLine": "{fuel} en ucuz {price} €",
+    "distance": "{km} km uzakta",
+    "radius": "Yarıçap",
+    "stations": "İstasyonlar"
   }
 }

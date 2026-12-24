@@ -9,11 +9,7 @@
     "favorites": "Favoriten",
     "login": "Anmelden",
     "register": "Registrieren",
-    "features": {
-        "stations": "Tankstellen",
-        "live": "Preis-Updates",
-        "free": "Nutzung"
-    }
+    "nearby": "Günstigste Preise in Deiner Nähe"
   },
   "StationList": {
     "found": "{count} Tankstellen gefunden",
@@ -23,27 +19,24 @@
     "closed": "Geschlossen"
   },
   "Sidebar": {
-      "home": "Home",
-      "favorites": "Favoriten",
-      "statistics": "Statistiken",
-      "deals": "clever-deal",
-      "account": "Account Einstellungen",
-      "logout": "Abmelden",
-      "login": "Anmelden",
-      "email": "E-Mail",
-      "password": "Passwort",
-      "noAccount": "Noch keinen Account?",
-      "register": "Registrieren",
-      "loggingIn": "Anmelden...",
-      "keepLoggedIn": "Angemeldet bleiben",
-      "forgotPassword": "Passwort vergessen?"
+    "logout": "Abmelden",
+    "login": "Anmelden",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "noAccount": "Noch keinen Account?",
+    "register": "Registrieren",
+    "loggingIn": "Anmelden...",
+    "keepLoggedIn": "Angemeldet bleiben",
+    "forgotPassword": "Passwort vergessen?",
+    "title": "Mein Konto",
+    "showPassword": "Passwort anzeigen"
   },
   "Auth": {
-      "loginError": "E-Mail oder Passwort ist ungültig",
-      "verifyEmail": "Bitte bestätigen Sie Ihre E-Mail-Adresse",
-      "resend": "Erneut senden",
-      "sent": "Gesendet!",
-      "logoutSuccess": "Erfolgreich abgemeldet"
+    "loginError": "E-Mail oder Passwort ist ungültig",
+    "verifyEmail": "Bitte bestätigen Sie Ihre E-Mail-Adresse",
+    "resend": "Erneut senden",
+    "sent": "Gesendet!",
+    "logoutSuccess": "Erfolgreich abgemeldet"
   },
   "FavoritesPanel": {
     "title": "Favoriten",
@@ -73,34 +66,31 @@
     "loading": "Wird registriert..."
   },
   "ForgotPassword": {
-      "title": "Passwort vergessen?",
-      "emailRequired": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
-      "success": "Falls ein Konto mit dieser Adresse existiert, wurde eine E-Mail zum Zurücksetzen gesendet.",
-      "error": "Etwas ist schief gelaufen.",
-      "emailLabel": "E-Mail",
-      "submit": "Link zum Zurücksetzen senden"
+    "title": "Passwort vergessen?",
+    "emailRequired": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
+    "success": "Falls ein Konto mit dieser Adresse existiert, wurde eine E-Mail zum Zurücksetzen gesendet.",
+    "error": "Etwas ist schief gelaufen.",
+    "emailLabel": "E-Mail",
+    "submit": "Link zum Zurücksetzen senden"
   },
   "ResetPassword": {
-      "title": "Neues Passwort setzen",
-      "passwordRequired": "Bitte geben Sie ein neues Passwort ein.",
-      "success": "Passwort erfolgreich aktualisiert!",
-      "error": "Etwas ist schief gelaufen.",
-      "passwordLabel": "Neues Passwort",
-      "submit": "Passwort ändern"
+    "title": "Neues Passwort setzen",
+    "passwordRequired": "Bitte geben Sie ein neues Passwort ein.",
+    "success": "Passwort erfolgreich aktualisiert!",
+    "error": "Etwas ist schief gelaufen.",
+    "passwordLabel": "Neues Passwort",
+    "submit": "Passwort ändern"
   },
   "NewVerification": {
-      "title": "E-Mail Bestätigung",
-      "loading": "Bestätigung läuft...",
-      "success": "E-Mail erfolgreich bestätigt!",
-      "error": "Fehler bei der Bestätigung!",
-      "backToLogin": "Zurück zum Login",
-      "invalidToken": "Ungültiger Token"
+    "title": "E-Mail Bestätigung",
+    "loading": "Bestätigung läuft...",
+    "success": "E-Mail erfolgreich bestätigt!",
+    "error": "Fehler bei der Bestätigung!",
+    "backToLogin": "Zurück zum Login",
+    "invalidToken": "Ungültiger Token"
   },
   "StationDetail": {
-    "address": "Adresse",
     "openingHours": "Öffnungszeiten",
-    "currentPrices": "Aktuelle Preise",
-    "priceSource": "MTS-K Preis",
     "startRoute": "Route starten",
     "addToFavorites": "Zu Favoriten hinzufügen",
     "removeFromFavorites": "Aus Favoriten entfernen",
@@ -126,7 +116,6 @@
     "sortPrice": "Preis",
     "sortDistance": "Entfernung",
     "onlyOpen": "Jetzt geöffnet",
-    "map": "Karte",
     "unavailable": "Preise sind derzeit nicht verfügbar. Bitte versuchen Sie es später erneut."
   },
   "Complaint": {
@@ -159,8 +148,8 @@
     "geodata": "Geodaten:"
   },
   "Comparison": {
-    "summary": "{fuel} in dieser Gegend: Durchschnitt {average} €, günstigster Preis {cheapest} €.",
-    "savings": "Bis zu {amount} € sparen bei {liters} Litern.",
+    "summary": "Durchschnitt {average} €, günstigster Preis {cheapest} €",
+    "savings": "Bis zu {amount} € sparen bei {liters} Litern",
     "below": "{cents} ct unter Ø",
     "above": "{cents} ct über Ø",
     "average": "Durchschnitt"
@@ -183,5 +172,36 @@
     "cancel": "Abbrechen",
     "invalid": "Bitte geben Sie einen gültigen Preis ein, z. B. 1,599.",
     "failed": "Der Zielpreis konnte nicht gespeichert werden."
+  },
+  "Settings": {
+    "title": "Einstellungen",
+    "close": "Einstellungen schließen",
+    "design": "Design",
+    "themes": {
+      "karte": "Karte",
+      "autobahn": "Autobahn",
+      "nacht": "Nachttankstelle"
+    },
+    "themeInfo": {
+      "karte": "Hell und klar",
+      "autobahn": "Blau wie das Schild",
+      "nacht": "Dunkel, angenehm bei Nacht"
+    },
+    "liters": "Meine Tankmenge",
+    "litersValue": "{count} Liter",
+    "litersLabel": "Tankmenge in Litern",
+    "language": "Sprache"
+  },
+  "Results": {
+    "back": "Zurück zur Liste",
+    "details": "Details",
+    "list": "Liste",
+    "map": "Karte",
+    "costs": "{liters} Liter kosten",
+    "costFrom": "{liters} Liter ab {amount} €",
+    "cheapestLine": "{fuel} ab {price} €",
+    "distance": "{km} km entfernt",
+    "radius": "Umkreis",
+    "stations": "Tankstellen"
   }
 }

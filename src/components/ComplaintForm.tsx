@@ -60,7 +60,7 @@ export function ComplaintForm({ stationId }: { stationId: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 text-sm text-gray-500 hover:text-[#0078BE]"
+        className="btn-text mt-3"
       >
         <Flag className="h-4 w-4" />
         {t('title')}
@@ -69,8 +69,8 @@ export function ComplaintForm({ stationId }: { stationId: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-lg border border-gray-200 p-4 text-sm text-gray-700">
-      <p className="font-bold text-[#003050]">{t('title')}</p>
+    <form onSubmit={handleSubmit} className="mt-5 space-y-3 rounded-ui bg-soft p-4">
+      <h2 className="text-[19px] font-extrabold">{t('title')}</h2>
       <label className="block">
         <span className="mb-1 block">{t('typeLabel')}</span>
         <select
@@ -79,7 +79,7 @@ export function ComplaintForm({ stationId }: { stationId: string }) {
             setType(e.target.value as ComplaintType);
             setCorrection("");
           }}
-          className="w-full rounded border border-gray-300 bg-white p-2"
+          className="field"
         >
           {(Object.keys(COMPLAINT_TYPES) as ComplaintType[]).map((value) => (
             <option key={value} value={value}>{t(`types.${value}`)}</option>
@@ -96,21 +96,21 @@ export function ComplaintForm({ stationId }: { stationId: string }) {
             placeholder={PLACEHOLDERS[kind]}
             value={correction}
             onChange={(e) => setCorrection(e.target.value)}
-            className="w-full rounded border border-gray-300 p-2"
+            className="field"
           />
         </label>
       )}
-      <p className="text-xs text-gray-500">{t('hint')}</p>
+      <p className="text-sm text-sub">{t('hint')}</p>
       <div className="flex gap-2">
         <button
           type="submit"
           disabled={sending}
-          className="flex items-center gap-2 rounded bg-[#0078BE] px-4 py-2 font-medium text-white hover:bg-[#006098] disabled:opacity-50"
+          className="btn-primary"
         >
           {sending && <Loader2 className="h-4 w-4 animate-spin" />}
           {t('submit')}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 text-gray-500 hover:text-gray-700">
+        <button type="button" onClick={() => setOpen(false)} className="btn-text px-2">
           {t('cancel')}
         </button>
       </div>

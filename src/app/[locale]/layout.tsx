@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Figtree, Overpass, Sora } from "next/font/google";
+import { cookies } from "next/headers";
 import "../globals.css";
-import { Footer } from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
 import { Sidebar } from "@/components/Sidebar";
 import { FavoritesProvider } from "@/contexts/FavoritesContext";
 import { FavoritesPanel } from "@/components/FavoritesPanel";
 import { TargetPriceNotifier } from "@/components/TargetPriceNotifier";
+import { SettingsProvider } from "@/contexts/SettingsContext";
 import { SidebarProvider } from "@/contexts/SidebarContext";
 import { SessionProvider } from "@/components/SessionProvider";
 import { NextIntlClientProvider } from 'next-intl';
@@ -14,8 +14,12 @@ import { getMessages } from 'next-intl/server';
 import { Toaster } from 'sonner';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import { LITERS_COOKIE, parseLiters, parseTheme, THEME_COOKIE } from "@/lib/settings";
 
-const inter = Inter({ subsets: ["latin"] });
+// One font per theme. Only the default theme's font is preloaded.
+const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--font-figtree" });
+const overpass = Overpass({ subsets: ["latin", "latin-ext"], variable: "--font-overpass", preload: false });
+const sora = Sora({ subsets: ["latin", "latin-ext"], variable: "--font-sora", preload: false });
 
 export const metadata: Metadata = {
   title: "Günstiger Tanken",
@@ -37,27 +41,49 @@ export default async function LocaleLayout({
   }
 
   const messages = await getMessages();
+  const cookieStore = await cookies();
+  const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen bg-[#F5F7F9]`} suppressHydrationWarning>
+    <html
+      lang={locale}
+      data-theme={theme}
+      className={`${figtree.variable} ${overpass.variable} ${sora.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-dvh" suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>
-          <Toaster position="top-center" richColors />
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              style: {
+                background: "var(--sel)",
+                color: "var(--sel-ink)",
+                border: 0,
+                borderRadius: "var(--r)",
+                fontFamily: "inherit",
+                fontSize: 15,
+              },
+              classNames: { description: "!text-sel-ink" },
+            }}
+          />
           <SessionProvider>
-            <SidebarProvider>
-              <FavoritesProvider>
-                <Navbar />
-                <Sidebar />
-                <FavoritesPanel />
-                <TargetPriceNotifier />
-                <main className="relative">{children}</main>
-                <Footer />
-              </FavoritesProvider>
-            </SidebarProvider>
+            <SettingsProvider
+              initialTheme={theme}
+              initialLiters={parseLiters(cookieStore.get(LITERS_COOKIE)?.value)}
+            >
+              <SidebarProvider>
+                <FavoritesProvider>
+                  <Sidebar />
+                  <FavoritesPanel />
+                  <TargetPriceNotifier />
+                  <main>{children}</main>
+                </FavoritesProvider>
+              </SidebarProvider>
+            </SettingsProvider>
           </SessionProvider>
         </NextIntlClientProvider>
       </body>
     </html>
   );
 }
-

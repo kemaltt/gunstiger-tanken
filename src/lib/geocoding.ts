@@ -14,6 +14,8 @@ export async function geocodeAddress(query: string): Promise<GeocodeResult | nul
         headers: {
           "User-Agent": "CleverTankenClone/1.0",
         },
+        // Places do not move, and every click in the results needs the position again.
+        next: { revalidate: 24 * 60 * 60 },
       }
     );
 

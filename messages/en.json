@@ -9,11 +9,7 @@
     "favorites": "Favorites",
     "login": "Login",
     "register": "Register",
-    "features": {
-        "stations": "Gas Stations",
-        "live": "Price Updates",
-        "free": "Usage"
-    }
+    "nearby": "Cheapest prices near you"
   },
   "StationList": {
     "found": "{count} stations found",
@@ -23,27 +19,24 @@
     "closed": "Closed"
   },
   "Sidebar": {
-      "home": "Home",
-      "favorites": "Favorites",
-      "statistics": "Statistics",
-      "deals": "clever-deal",
-      "account": "Account Settings",
-      "logout": "Logout",
-      "login": "Login",
-      "email": "Email",
-      "password": "Password",
-      "noAccount": "No account yet?",
-      "register": "Register",
-      "loggingIn": "Logging in...",
-      "keepLoggedIn": "Keep me logged in",
-      "forgotPassword": "Forgot Password?"
+    "logout": "Logout",
+    "login": "Login",
+    "email": "Email",
+    "password": "Password",
+    "noAccount": "No account yet?",
+    "register": "Register",
+    "loggingIn": "Logging in...",
+    "keepLoggedIn": "Keep me logged in",
+    "forgotPassword": "Forgot Password?",
+    "title": "My account",
+    "showPassword": "Show password"
   },
   "Auth": {
-      "loginError": "Invalid email or password",
-      "verifyEmail": "Please verify your email address",
-      "resend": "Resend",
-      "sent": "Sent!",
-      "logoutSuccess": "Logged out successfully"
+    "loginError": "Invalid email or password",
+    "verifyEmail": "Please verify your email address",
+    "resend": "Resend",
+    "sent": "Sent!",
+    "logoutSuccess": "Logged out successfully"
   },
   "FavoritesPanel": {
     "title": "Favorites",
@@ -73,34 +66,31 @@
     "loading": "Registering..."
   },
   "ForgotPassword": {
-      "title": "Forgot Password?",
-      "emailRequired": "Please enter your email address.",
-      "success": "If an account exists for this address, a password reset email has been sent.",
-      "error": "Something went wrong.",
-      "emailLabel": "Email",
-      "submit": "Send Reset Link"
+    "title": "Forgot Password?",
+    "emailRequired": "Please enter your email address.",
+    "success": "If an account exists for this address, a password reset email has been sent.",
+    "error": "Something went wrong.",
+    "emailLabel": "Email",
+    "submit": "Send Reset Link"
   },
   "ResetPassword": {
-      "title": "Set New Password",
-      "passwordRequired": "Please enter a new password.",
-      "success": "Password successfully updated!",
-      "error": "Something went wrong.",
-      "passwordLabel": "New Password",
-      "submit": "Change Password"
+    "title": "Set New Password",
+    "passwordRequired": "Please enter a new password.",
+    "success": "Password successfully updated!",
+    "error": "Something went wrong.",
+    "passwordLabel": "New Password",
+    "submit": "Change Password"
   },
   "NewVerification": {
-      "title": "Email Verification",
-      "loading": "Verifying...",
-      "success": "Email successfully verified!",
-      "error": "Verification failed!",
-      "backToLogin": "Back to Login",
-      "invalidToken": "Invalid Token"
+    "title": "Email Verification",
+    "loading": "Verifying...",
+    "success": "Email successfully verified!",
+    "error": "Verification failed!",
+    "backToLogin": "Back to Login",
+    "invalidToken": "Invalid Token"
   },
   "StationDetail": {
-    "address": "Address",
     "openingHours": "Opening Hours",
-    "currentPrices": "Current Prices",
-    "priceSource": "MTS-K Price",
     "startRoute": "Start Route",
     "addToFavorites": "Add to Favorites",
     "removeFromFavorites": "Remove from Favorites",
@@ -126,7 +116,6 @@
     "sortPrice": "Price",
     "sortDistance": "Distance",
     "onlyOpen": "Open now",
-    "map": "Map",
     "unavailable": "Prices are currently unavailable. Please try again later."
   },
   "Complaint": {
@@ -159,8 +148,8 @@
     "geodata": "Geodata:"
   },
   "Comparison": {
-    "summary": "{fuel} in this area: average {average} €, cheapest {cheapest} €.",
-    "savings": "Save up to {amount} € on {liters} litres.",
+    "summary": "Average {average} €, cheapest price {cheapest} €",
+    "savings": "Save up to {amount} € on {liters} litres",
     "below": "{cents} ct below avg.",
     "above": "{cents} ct above avg.",
     "average": "average"
@@ -183,5 +172,36 @@
     "cancel": "Cancel",
     "invalid": "Please enter a valid price, e.g. 1.599.",
     "failed": "The target price could not be saved."
+  },
+  "Settings": {
+    "title": "Settings",
+    "close": "Close settings",
+    "design": "Design",
+    "themes": {
+      "karte": "Map",
+      "autobahn": "Autobahn",
+      "nacht": "Night station"
+    },
+    "themeInfo": {
+      "karte": "Bright and clear",
+      "autobahn": "Blue like the road sign",
+      "nacht": "Dark, easy on the eyes at night"
+    },
+    "liters": "My tank size",
+    "litersValue": "{count} litres",
+    "litersLabel": "Tank size in litres",
+    "language": "Language"
+  },
+  "Results": {
+    "back": "Back to the list",
+    "details": "Details",
+    "list": "List",
+    "map": "Map",
+    "costs": "{liters} litres cost",
+    "costFrom": "{liters} litres from {amount} €",
+    "cheapestLine": "{fuel} from {price} €",
+    "distance": "{km} km away",
+    "radius": "Radius",
+    "stations": "Stations"
   }
 }
