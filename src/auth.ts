@@ -1,3 +1,4 @@
+import { createHash } from "crypto"
 import NextAuth, { CredentialsSignin } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { PrismaAdapter } from "@auth/prisma-adapter"
@@ -14,6 +15,10 @@ class EmailNotVerifiedError extends CredentialsSignin {
 class RateLimitedError extends CredentialsSignin {
   code = "rate_limited"
 }
+
+/** Changes with the password, so that sessions from before a change can be recognised. */
+const passwordMark = (passwordHash: string) =>
+  createHash("sha256").update(passwordHash).digest("hex").slice(0, 16)
 
 const LOGIN_WINDOW_SECONDS = 15 * 60
 
@@ -79,6 +84,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           name: user.name,
           emailVerified: user.emailVerified,
+          passwordMark: passwordMark(user.password),
         }
       },
     }),
@@ -101,8 +107,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id
+        token.passwordMark = (user as { passwordMark?: string }).passwordMark
+        return token
       }
-      return token
+      if (!token.sub) return null
+
+      let current: { password: string | null } | null
+      try {
+        current = await prisma.user.findUnique({
+          where: { id: token.sub },
+          select: { password: true },
+        })
+      } catch (error) {
+        // A database failure must not sign everyone out.
+        console.error("Checking the session failed:", error)
+        return token
+      }
+      // Null ends the session: the password was changed or the account is gone.
+      return current?.password && passwordMark(current.password) === token.passwordMark
+        ? token
+        : null
     },
   },
   session: {
